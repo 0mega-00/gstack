@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바이브코딩 보안 무료점검 — 출시 전 5대 보안 취약점 읽기 전용 스캐너 | 메가보안 연구소</title>
+<meta name="description" content="Cursor·Lovable·Bolt로 만든 앱의 출시 전 5대 보안 취약점(Supabase RLS, 시크릿 키 노출, CORS·오픈 리다이렉트, 인증 미적용 API, SSRF·웹훅)을 읽기 전용으로 점검하고 수정 코드·SQL 리포트를 제공합니다. 선착순 10개 앱 무료.">
+<meta property="og:title" content="바이브코딩 보안 무료점검 — 메가보안 연구소">
+<meta property="og:description" content="AI로 만든 앱 출시 전, 읽기 전용 5대 보안 취약점 스캐너와 수정 코드 리포트. 선착순 10개 앱 무료 진단.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080B11;
+    --bg-2: #0C1119;
+    --panel: #101722;
+    --panel-2: #151E2C;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text: #F3F6FB;
+    --muted: #A8B4C6;
+    --faint: #74839A;
+    --accent: #4F9DFF;
+    --accent-soft: rgba(79, 157, 255, 0.13);
+    --green: #4ADE80;
+    --green-soft: rgba(74, 222, 128, 0.12);
+    --crit: #FF7382;
+    --crit-soft: rgba(255, 115, 130, 0.14);
+    --high: #FFA45C;
+    --high-soft: rgba(255, 164, 92, 0.14);
+    --med: #FFD166;
+    --med-soft: rgba(255, 209, 102, 0.13);
+    --low: #64B5FF;
+    --low-soft: rgba(100, 181, 255, 0.13);
+    --radius: 20px;
+    --radius-s: 12px;
+    --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 78% -120px, rgba(79, 157, 255, 0.16), transparent 60%),
+      radial-gradient(800px 480px at -10% 22%, rgba(74, 222, 128, 0.06), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: var(--mono); }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(8, 11, 17, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; gap: 18px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; font-size: 16px; white-space: nowrap; }
+  .logo svg { width: 26px; height: 26px; color: var(--accent); flex: none; }
+  .logo small { font-size: 12px; font-weight: 600; color: var(--faint); letter-spacing: 0; border-left: 1px solid var(--line-strong); padding-left: 10px; }
+  .nav-links { display: flex; gap: 4px; margin-left: auto; align-items: center; }
+  .nav-links a { font-size: 14px; color: var(--muted); padding: 8px 12px; border-radius: 999px; transition: color .15s, background .15s; }
+  .nav-links a:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13.5px; font-weight: 700; color: #061226;
+    background: var(--accent); padding: 9px 16px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav-cta:hover { filter: brightness(1.08); }
+  @media (max-width: 860px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+    .logo small { display: none; }
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 22px; border-radius: 13px; border: 0;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em; transition: transform .12s, filter .15s, background .15s;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--accent); color: #061226; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--line-strong); }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+  .btn-sm { min-height: 38px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 74px 0 40px; }
+  .hero-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 48px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(79, 157, 255, 0.25);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.16); }
+  h1 { margin-top: 20px; font-size: clamp(32px, 4.3vw, 52px); line-height: 1.16; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
+  h1 .hl { color: var(--accent); }
+  .lead { margin-top: 20px; font-size: 17px; line-height: 1.72; color: var(--muted); max-width: 560px; }
+  .lead strong { color: var(--text); font-weight: 700; }
+  .hero-cta { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .trust-row { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--muted); }
+  .trust-row span { display: inline-flex; align-items: center; gap: 7px; }
+  .trust-row svg { width: 16px; height: 16px; color: var(--green); flex: none; }
+
+  /* terminal window */
+  .term {
+    background: linear-gradient(180deg, #0F1622, #0A0F17);
+    border: 1px solid var(--line-strong); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(79, 157, 255, 0.06) inset;
+  }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); }
+  .term-dots { display: flex; gap: 6px; }
+  .term-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); display: block; }
+  .term-title { margin-left: 6px; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .term-body { padding: 20px 20px 22px; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; color: #C7D3E4; overflow-x: auto; }
+  .term-body .cmd { color: #E8EEF7; }
+  .term-body .cmd b { color: var(--accent); font-weight: 600; }
+  .term-body .dim { color: var(--faint); }
+  .term-body .ok { color: var(--green); }
+  .term-body .crit { color: var(--crit); }
+  .term-body .high { color: var(--high); }
+  .term-body .med { color: var(--med); }
+  .term-body .low { color: var(--low); }
+  .term-body hr { border: 0; border-top: 1px dashed rgba(255, 255, 255, 0.1); margin: 10px 0; }
+  .term-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); background: rgba(255, 255, 255, 0.02); }
+  .term-foot b { color: var(--muted); font-weight: 600; }
+
+  /* ---------- section basics ---------- */
+  section.block { padding: 76px 0 8px; }
+  .sec-head { max-width: 720px; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+  h2 { margin-top: 10px; font-size: clamp(26px, 3.1vw, 38px); line-height: 1.24; letter-spacing: -0.035em; font-weight: 800; text-wrap: balance; }
+  .sec-sub { margin-top: 14px; font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 660px; }
+
+  /* ---------- 5 checks ---------- */
+  .checks { margin-top: 34px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .check {
+    position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+  }
+  .check::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, rgba(79, 157, 255, 0.55), transparent 70%); }
+  .check.wide { grid-column: 1 / -1; }
+  .check-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .check-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 7px; padding: 3px 8px; }
+  .tag { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; border: 1px solid transparent; }
+  .tag.auto { color: var(--green); background: var(--green-soft); border-color: rgba(74, 222, 128, 0.25); }
+  .tag.mixed { color: var(--med); background: var(--med-soft); border-color: rgba(255, 209, 102, 0.22); }
+  .check h3 { font-size: 18.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.35; }
+  .check h3 .en { display: block; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--faint); letter-spacing: 0; margin-top: 3px; }
+  .check p { font-size: 14.5px; color: var(--muted); line-height: 1.68; }
+  .check .ex { margin-top: 4px; font-family: var(--mono); font-size: 12px; color: #BFD0E5; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; line-height: 1.6; white-space: pre-wrap; }
+  .check .ex b { color: var(--crit); font-weight: 600; }
+
+  /* ---------- report sample ---------- */
+  .report-shell {
+    margin-top: 34px; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  }
+  .report-top { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.022); }
+  .report-title { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .report-title .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 6px; letter-spacing: 0.02em; }
+  .report-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--faint); font-family: var(--mono); }
+  .report-meta b { color: var(--muted); font-weight: 500; }
+  .report-summary { padding: 16px 22px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .sum-label { font-size: 12.5px; color: var(--faint); margin-right: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--muted); white-space: nowrap; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; display: block; background: currentColor; }
+  .chip.crit { color: var(--crit); border-color: rgba(255, 115, 130, 0.3); background: var(--crit-soft); }
+  .chip.high { color: var(--high); border-color: rgba(255, 164, 92, 0.3); background: var(--high-soft); }
+  .chip.med { color: var(--med); border-color: rgba(255, 209, 102, 0.28); background: var(--med-soft); }
+  .chip.low { color: var(--low); border-color: rgba(100, 181, 255, 0.28); background: var(--low-soft); }
+  .report-grid { display: grid; grid-template-columns: 370px minmax(0, 1fr); min-height: 470px; }
+  .finding-list { border-right: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 6px; background: rgba(255, 255, 255, 0.012); }
+  .finding-btn {
+    display: grid; grid-template-columns: 4px minmax(0, 1fr); gap: 12px; text-align: left; width: 100%;
+    background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 13px 12px; color: var(--text);
+    transition: background .15s, border-color .15s;
+  }
+  .finding-btn:hover { background: rgba(255, 255, 255, 0.04); }
+  .finding-btn[aria-selected="true"] { background: var(--panel-2); border-color: var(--line-strong); }
+  .finding-btn .bar { border-radius: 99px; background: var(--faint); }
+  .finding-btn.crit .bar { background: var(--crit); }
+  .finding-btn.high .bar { background: var(--high); }
+  .finding-btn.med .bar { background: var(--med); }
+  .finding-btn.low .bar { background: var(--low); }
+  .fb-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .sev { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.01em; }
+  .sev.crit { color: var(--crit); background: var(--crit-soft); }
+  .sev.high { color: var(--high); background: var(--high-soft); }
+  .sev.med { color: var(--med); background: var(--med-soft); }
+  .sev.low { color: var(--low); background: var(--low-soft); }
+  .fb-src { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .fb-title { font-size: 13.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; }
+  .fb-file { margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+  .finding-detail { padding: 24px 26px 26px; min-width: 0; }
+  .finding-detail[hidden] { display: none; }
+  .fd-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .fd-head h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.4; flex: 1 1 260px; }
+  .fd-desc { margin-top: 10px; font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+  .ev-label, .fix-label { margin-top: 18px; font-size: 12px; font-weight: 700; color: var(--faint); letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .ev { margin-top: 8px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.75; color: #C7D3E4; overflow-x: auto; white-space: pre-wrap; }
+  .ev .k { color: var(--faint); }
+  .ev .m { color: var(--med); }
+  .advice { margin-top: 14px; display: flex; gap: 9px; font-size: 13.5px; color: var(--muted); line-height: 1.65; background: rgba(79, 157, 255, 0.07); border: 1px solid rgba(79, 157, 255, 0.18); border-radius: 11px; padding: 11px 13px; }
+  .advice svg { width: 16px; height: 16px; color: var(--accent); flex: none; margin-top: 3px; }
+  .code-wrap { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #070B12; }
+  .code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+  .code-head span { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .copy-btn { font-size: 11.5px; font-weight: 700; color: var(--muted); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; }
+  .copy-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.12); }
+  .code-wrap pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 12.1px; line-height: 1.72; color: #D4DEEB; tab-size: 2; }
+  .code-wrap pre .c { color: #5F7189; }
+  .code-wrap pre .bad { color: #FF8C98; }
+  .code-wrap pre .good { color: #6FE39B; }
+  .code-wrap pre .kw { color: #8DB9FF; }
+
+  /* ---------- process ---------- */
+  .steps { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; }
+  .step-n { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .step h3 { margin-top: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .step p { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.68; }
+  .step .mini { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+
+  /* ---------- safety ---------- */
+  .safety-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .safety { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 24px; }
+  .safety h3 { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .safety h3 svg { width: 18px; height: 18px; flex: none; }
+  .safety.do h3 svg { color: var(--green); }
+  .safety.dont h3 svg { color: var(--crit); }
+  .safety ul { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .safety li { font-size: 14px; color: var(--muted); line-height: 1.6; padding-left: 16px; position: relative; }
+  .safety li::before { content: ""; position: absolute; left: 0; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+  .disclaimer { margin-top: 14px; font-size: 12.5px; color: var(--faint); line-height: 1.7; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
+
+  /* ---------- apply ---------- */
+  .apply { margin-top: 34px; background: linear-gradient(160deg, #111C2D 0%, #0E1520 55%, #0B111A 100%); border: 1px solid rgba(79, 157, 255, 0.28); border-radius: 24px; padding: 36px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; position: relative; overflow: hidden; }
+  .apply::after { content: ""; position: absolute; right: -120px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(79, 157, 255, 0.22), transparent 65%); pointer-events: none; }
+  .apply h2 { margin-top: 10px; font-size: clamp(24px, 2.8vw, 34px); }
+  .apply p.apply-lead { margin-top: 14px; font-size: 15px; color: var(--muted); line-height: 1.72; max-width: 480px; }
+  .seats { margin-top: 22px; display: flex; gap: 5px; max-width: 360px; }
+  .seats i { flex: 1; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.17); display: block; }
+  .seats i.open { background: var(--accent); }
+  .seats-cap { margin-top: 8px; font-size: 12.5px; color: var(--faint); }
+  .apply-contact { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .mail { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--accent); }
+  .form-card { position: relative; z-index: 1; background: rgba(7, 11, 18, 0.72); border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; }
+  .form-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--faint); font-family: var(--mono); }
+  .form-card pre { margin: 0; padding: 16px 16px 18px; font-family: var(--mono); font-size: 12.2px; line-height: 1.85; color: #D4DEEB; white-space: pre-wrap; overflow-x: auto; }
+  .form-note { padding: 0 16px 16px; font-size: 12px; color: var(--faint); line-height: 1.65; }
+
+  /* ---------- footer ---------- */
+  footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 30px 0 44px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--faint); }
+  .foot .brandline { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--muted); }
+  .foot .brandline svg { width: 18px; height: 18px; color: var(--accent); }
+  .foot a:hover { color: var(--text); text-decoration: underline; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .hero { padding-top: 52px; }
+    .report-grid { grid-template-columns: 1fr; }
+    .finding-list { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; padding: 10px; }
+    .finding-btn { min-width: 250px; flex: 1 0 250px; }
+    .steps { grid-template-columns: 1fr; }
+    .apply { grid-template-columns: 1fr; padding: 28px 22px; }
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 0 16px; }
+    .checks { grid-template-columns: 1fr; }
+    .safety-grid { grid-template-columns: 1fr; }
+    .hero-cta .btn { flex: 1 1 100%; }
+    .finding-detail { padding: 20px 16px 22px; }
+    .report-top, .report-summary { padding-left: 16px; padding-right: 16px; }
+    .term-body { font-size: 11.3px; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="바이브코딩 보안 무료점검 홈">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.6v5.7c0 4.6 3.1 8.2 7.5 10.2 4.4-2 7.5-5.6 7.5-10.2V5.6L12 2.5Z" fill="currentColor" opacity=".16"/><path d="M12 2.5 4.5 5.6v5.7c0 4.6 3.1 8.2 7.5 10.2 4.4-2 7.5-5.6 7.5-10.2V5.6L12 2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.4 12.1 2.5 2.5 4.7-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>바이브코딩 보안 무료점검</span>
+      <small>메가보안 연구소</small>
+    </a>
+    <nav class="nav-links" aria-label="주요 메뉴">
+      <a href="#checks">5대 취약점</a>
+      <a href="#report">리포트 샘플</a>
+      <a href="#how">진행 방식</a>
+      <a href="#safety">안전 기준</a>
+      <a class="nav-cta" href="#apply">무료 진단 신청</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>읽기 전용 5대 보안 취약점 사전 스캐너 · 선착순 10개 앱 무료</span>
+        <h1>Cursor·Lovable·Bolt로 만든 앱,<br>출시 전 <span class="hl">5대 보안 취약점</span>을<br>자동 점검합니다.</h1>
+        <p class="lead">공개 URL이나 GitHub 공개 저장소만 <strong>읽기 전용(GET)</strong>으로 조회해 Supabase RLS 우회, 번들 속 시크릿 키, CORS·오픈 리다이렉트, 인증 없는 API, SSRF·웹훅 검증 누락을 확인합니다. 발견 항목마다 <strong>복사해서 바로 붙여넣는 수정 코드·SQL</strong>을 함께 드립니다.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#apply">선착순 10개 앱 무료 진단 신청</a>
+          <a class="btn btn-ghost" href="#report">진단 리포트 샘플 보기</a>
+        </div>
+        <div class="trust-row">
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>읽기 전용 GET만</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>비밀번호·DB 접속 정보 요청 없음</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>영업일 2~3일 리포트</span>
+        </div>
+      </div>
+
+      <div class="term" aria-label="스캐너 실행 출력 예시">
+        <div class="term-bar">
+          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">scanner.py — read-only scan</span>
+        </div>
+        <div class="term-body">
+          <div class="cmd"><b>$</b> python3 scanner.py https://demo-shop.vercel.app --authorized</div>
+          <div class="dim">대상      : https://demo-shop.vercel.app/</div>
+          <div class="dim">모드      : web (읽기 전용 GET, 요청 23회)</div>
+          <hr>
+          <div class="dim">요약:</div>
+          <div><span class="crit">● 심각 2</span> · <span class="high">● 높음 2</span> · <span class="med">● 보통 1</span> · <span class="low">● 낮음 1</span> · <span class="dim">● 참고 0</span></div>
+          <hr>
+          <div><span class="crit">1. [심각]</span> Supabase RLS 꺼짐 의심 — public.users 3행 조회 가능</div>
+          <div><span class="crit">2. [심각]</span> Stripe 시크릿 키 노출 (sk_live_…) — /assets/app.js</div>
+          <div><span class="high">3. [높음]</span> CORS 와일드카드 + 자격 증명 허용</div>
+          <div><span class="high">4. [높음]</span> 인증 미적용 API — /api/generate</div>
+          <div><span class="med">5. [보통]</span> 웹훅 서명 검증 누락 · SSRF 위험 경로</div>
+          <div class="dim">+ 수정 SQL·코드 스니펫 5건 첨부</div>
+        </div>
+        <div class="term-foot"><span><b>규칙 20종</b> · 시크릿·.env·.git·헤더·Supabase</span><span>출력 예시 (데모 도메인)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 CHECKS -->
+  <section class="block" id="checks">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">01 — What we scan</div>
+        <h2>AI가 만들어 준 앱이 반복해서 뚫리는 5곳</h2>
+        <p class="sec-sub">AI 코딩 도구는 기능은 빠르게 만들어 주지만 "누가 무엇을 볼 수 있는가"는 따로 챙겨 주지 않습니다. 스캐너가 자동으로 잡는 항목과, 리포트에서 사람이 한 번 더 확인하는 항목을 구분해 표시합니다.</p>
+      </div>
+
+      <div class="checks">
+        <article class="check">
+          <div class="check-top"><span class="check-num">01</span><span class="tag auto">자동 스캔</span></div>
+          <h3>Supabase RLS 미적용 — anon key 우회 조회<span class="en">Supabase RLS bypass via public anon key</span></h3>
+          <p>브라우저에 공개된 anon 키로 PostgREST 스키마를 읽고, 각 테이블은 <b>행 수만</b>(<span class="mono">limit=0</span> + <span class="mono">count=exact</span>) 세어 RLS가 꺼진 것으로 의심되는 테이블을 찾습니다. 이메일·요금제 같은 행 데이터는 내려받지 않습니다.</p>
+          <div class="ex">GET /rest/v1/users?select=*&amp;limit=0  →  <b>Content-Range: 0-0/3</b>  (RLS 꺼짐 의심)</div>
+        </article>
+
+        <article class="check">
+          <div class="check-top"><span class="check-num">02</span><span class="tag auto">자동 스캔</span></div>
+          <h3>클라이언트 번들 내 API·시크릿 키 노출<span class="en">Secrets in client bundle (.env / .git included)</span></h3>
+          <p>HTML·JS 번들에서 Supabase service_role JWT, OpenAI <span class="mono">sk-</span>, Stripe <span class="mono">sk_live_</span>, 토스페이먼츠 <span class="mono">live_sk_</span>, 포트원·카카오페이 시크릿, PEM 개인키를 마스킹해 탐지합니다. <span class="mono">/.env</span>·<span class="mono">/.git</span> 노출과 기본 보안 헤더 누락도 함께 봅니다.</p>
+          <div class="ex">/assets/app.js  →  <b>sk_live_…(총 44자, 끝 4자 1234)</b>  ·  /.env 200 (변수 이름만 기록)</div>
+        </article>
+
+        <article class="check">
+          <div class="check-top"><span class="check-num">03</span><span class="tag mixed">자동 흔적 + 수동 확인</span></div>
+          <h3>CORS 와일드카드 · 오픈 리다이렉트<span class="en">CORS wildcard with credentials · open redirect</span></h3>
+          <p>응답 헤더의 <span class="mono">Access-Control-Allow-Origin: *</span> + credentials 조합과, <span class="mono">next</span>·<span class="mono">redirect</span>·<span class="mono">returnUrl</span> 파라미터를 검증 없이 이동시키는 코드를 찾습니다. 외부 사이트가 로그인된 사용자의 응답을 읽거나 피싱 경유지로 쓰는 것을 막습니다.</p>
+        </article>
+
+        <article class="check">
+          <div class="check-top"><span class="check-num">04</span><span class="tag mixed">자동 흔적 + 수동 확인</span></div>
+          <h3>인증 미적용 API 엔드포인트<span class="en">Unauthenticated API endpoints · open AI proxy</span></h3>
+          <p>로그인 확인·권한 확인 없이 200을 돌려주는 <span class="mono">/api/*</span> 라우트, 특히 AI 키를 대신 불러 주는 프록시 엔드포인트를 확인합니다. 결제 벽이 브라우저에만 있는 경우(무료 계정으로 Pro API 직접 호출)와 IDOR(남의 id 조회)도 체크리스트로 짚습니다.</p>
+          <div class="ex">POST /api/generate  (세션 쿠키 없음)  →  <b>200 OK · 4.2s</b>  (서버 인증 확인 없음)</div>
+        </article>
+
+        <article class="check wide">
+          <div class="check-top"><span class="check-num">05</span><span class="tag mixed">자동 흔적 + 수동 확인</span></div>
+          <h3>SSRF · 웹훅 서명 검증 누락<span class="en">Server-side request forgery · missing webhook signature verification</span></h3>
+          <p>사용자가 보낸 URL을 서버가 그대로 불러오는 경로(내부 IP·클라우드 메타데이터 <span class="mono">169.254.169.254</span>로 향하는 SSRF)와, 토스페이먼츠·카카오페이·포트원·Stripe 결제 웹훅에서 서명·금액·주문번호를 검증하지 않는 핸들러를 확인합니다. 웹훅 검증이 없으면 누구나 "결제 완료" 요청을 보내 Pro 권한을 얻을 수 있습니다.</p>
+          <div class="ex">POST /api/webhooks/stripe  →  <b>constructEvent 서명 검증 없이 order.status = 'paid'</b>  ·  GET /api/image?url=http://169.254.169.254/…</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORT SAMPLE -->
+  <section class="block" id="report">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">02 — Sample report UI</div>
+        <h2>실제 진단 리포트는 이렇게 생겼습니다</h2>
+        <p class="sec-sub">왼쪽에서 발견 항목을 고르면 근거·조치·수정 코드가 오른쪽에 표시됩니다. 아래는 실제 스캐너 출력 형식을 그대로 옮긴 데모 리포트이며, 키 값은 모두 마스킹된 예시입니다.</p>
+      </div>
+
+      <div class="report-shell">
+        <div class="report-top">
+          <div class="report-title">
+            <span class="badge">REPORT</span>
+            바이브코딩 앱 읽기 전용 기초 보안 스캔 결과
+          </div>
+          <div class="report-meta">
+            <span>대상 <b>https://demo-shop.vercel.app/</b></span>
+            <span>모드 <b>web · 읽기 전용 GET · 요청 23회</b></span>
+            <span>스캔 <b>2026-12-21 09:40 KST</b></span>
+          </div>
+        </div>
+
+        <div class="report-summary">
+          <span class="sum-label">요약</span>
+          <span class="chip crit"><i></i>심각 2</span>
+          <span class="chip high"><i></i>높음 2</span>
+          <span class="chip med"><i></i>보통 1</span>
+          <span class="chip low"><i></i>낮음 1</span>
+          <span class="chip"><i></i>참고 0</span>
+          <span class="sum-label" style="margin-left:6px">가장 높은 위험: <b style="color:var(--crit)">심각</b></span>
+        </div>
+
+        <div class="report-grid">
+          <div class="finding-list" role="tablist" aria-label="발견 항목 목록">
+            <button class="finding-btn crit" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1" data-target="panel-1">
+              <span class="bar" aria-hidden="true"></span>
+              <span>
+                <span class="fb-top"><span class="sev crit">심각</span><span class="fb-src">Supabase</span></span>
+                <span class="fb-title">Supabase RLS 꺼짐 의심 — public.users 3행 조회 가능</span>
+                <span class="fb-file">/rest/v1/users · anon key</span>
+              </span>
+            </button>
+            <button class="finding-btn crit" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2" data-target="panel-2" tabindex="-1">
+              <span class="bar" aria-hidden="true"></span>
+              <span>
+                <span class="fb-top"><span class="sev crit">심각</span><span class="fb-src">SECRET</span></span>
+                <span class="fb-title">Stripe 시크릿 키 노출 (sk_live_) — /assets/app.js</span>
+                <span class="fb-file">/assets/app.js · 번들 스캔</span>
+              </span>
+            </button>
+            <button class="finding-btn high" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3" data-target="panel-3" tabindex="-1">
+              <span class="bar" aria-hidden="true"></span>
+              <span>
+                <span class="fb-top"><span class="sev high">높음</span><span class="fb-src">CORS · REDIRECT</span></span>
+                <span class="fb-title">CORS 와일드카드 + 자격 증명 허용 · 오픈 리다이렉트</span>
+                <span class="fb-file">/api/checkout · /auth/callback?next=</span>
+              </span>
+            </button>
+            <button class="finding-btn high" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-4" data-target="panel-4" tabindex="-1">
+              <span class="bar" aria-hidden="true"></span>
+              <span>
+                <span class="fb-top"><span class="sev high">높음</span><span class="fb-src">AUTH · API</span></span>
+                <span class="fb-title">인증 미적용 AI API 엔드포인트 — /api/generate</span>
+                <span class="fb-file">POST /api/generate · 세션 없이 200</span>
+              </span>
+            </button>
+            <button class="finding-btn med" id="tab-5" role="tab" aria-selected="false" aria-controls="panel-5" data-target="panel-5" tabindex="-1">
+              <span class="bar" aria-hidden="true"></span>
+              <span>
+                <span class="fb-top"><span class="sev med">보통</span><span class="fb-src">SSRF · WEBHOOK</span></span>
+                <span class="fb-title">웹훅 서명 검증 누락 · 사용자 URL 서버 fetch (SSRF)</span>
+                <span class="fb-file">/api/webhooks/stripe · /api/image?url=</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="finding-detail" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+            <div class="fd-head">
+              <span class="sev crit">심각</span>
+              <h3>Supabase RLS 꺼짐 의심 — anon 키로 public.users 3행 조회 가능</h3>
+            </div>
+            <p class="fd-desc">브라우저 번들에 들어 있던 공개 anon 키로 <span class="mono">/rest/v1/users</span> 테이블의 행 수를 세었더니 3행이 그대로 노출되었습니다. RLS(Row Level Security)가 꺼져 있거나 <span class="mono">USING (true)</span> 정책이 걸려 있을 가능성이 큽니다. 실제 데이터는 내려받지 않고 <span class="mono">limit=0</span>으로 개수만 확인했습니다.</p>
+            <div class="ev-label">근거</div>
+            <div class="ev"><span class="k">GET</span> https://demo-shop.supabase.co/rest/v1/users?select=*&amp;limit=0
+<span class="k">apikey</span> eyJhbGciOiJIUzI1NiIs…  <span class="k">(role: anon, 공개 키)</span>
+<span class="k">Content-Range</span> 0-0/<span class="m">3</span>   →   <span class="m">anon 사용자가 3행을 셀 수 있음</span>
+<span class="k">GET</span> /rest/v1/orders?select=*&amp;limit=0  →  401 (RLS 정상)</div>
+            <div class="advice">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span><b>조치:</b> 모든 공개 테이블에 RLS를 켜고, 본인 행만 허용하는 정책으로 바꾸세요. 이미 노출되었을 수 있는 테이블의 접근 로그를 확인하세요.</span>
+            </div>
+            <div class="fix-label">수정 SQL — Supabase SQL Editor에 붙여넣기</div>
+            <div class="code-wrap">
+              <div class="code-head"><span>supabase/migrations/fix_rls.sql</span><button class="copy-btn" data-copy="code-1">복사</button></div>
+              <pre id="code-1"><span class="c">-- 1) RLS 켜기 (기본 거부)</span>
+<span class="kw">alter table</span> public.users <span class="kw">enable row level security</span>;
+
+<span class="c">-- 2) 로그인한 본인 행만 읽기/수정 허용</span>
+<span class="kw">create policy</span> "users_select_own" <span class="kw">on</span> public.users
+  <span class="kw">for select using</span> (auth.uid() = id);
+
+<span class="kw">create policy</span> "users_update_own" <span class="kw">on</span> public.users
+  <span class="kw">for update using</span> (auth.uid() = id) <span class="kw">with check</span> (auth.uid() = id);
+
+<span class="c">-- 3) anon 역할은 테이블 권한 자체를 회수</span>
+<span class="kw">revoke all on</span> public.users <span class="kw">from</span> anon;</pre>
+            </div>
+          </div>
+
+          <div class="finding-detail" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+            <div class="fd-head">
+              <span class="sev crit">심각</span>
+              <h3>Stripe 시크릿 키 노출 (sk_live_) — /assets/app.js</h3>
+            </div>
+            <p class="fd-desc">배포된 JavaScript 번들 안에 Stripe 라이브 시크릿 키가 그대로 들어 있었습니다. 누구나 브라우저 개발자 도구로 꺼내 결제 승인·환불·고객 조회를 할 수 있고, 이미 노출된 키는 즉시 폐기·재발급해야 합니다.</p>
+            <div class="ev-label">근거</div>
+            <div class="ev"><span class="k">파일</span> /assets/app.js
+<span class="k">패턴</span> Stripe 시크릿 키 (sk_live_)  →  sk_live_…<span class="m">(총 44자, 끝 4자 1234)</span>
+<span class="k">주변</span> … const stripe = new Stripe("[MASKED]"); …
+
+<span class="k">함께 발견</span> /.env 200 (변수 이름만 기록: SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY)
+<span class="k">함께 발견</span> NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY 이름 사용 → 번들에 포함됨</div>
+            <div class="advice">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span><b>조치:</b> 1) Stripe 대시보드에서 키를 롤(roll)하고 2) 서버 환경변수로만 옮기고 3) <span class="mono">NEXT_PUBLIC_</span> 접두사를 떼세요. .env와 과거 커밋의 키도 모두 재발급하세요.</span>
+            </div>
+            <div class="fix-label">수정 코드 — Before / After</div>
+            <div class="code-wrap">
+              <div class="code-head"><span>app/api/checkout/route.ts</span><button class="copy-btn" data-copy="code-2">복사</button></div>
+              <pre id="code-2"><span class="c">// ❌ Before — 브라우저 번들에 시크릿 키가 그대로 들어감</span>
+<span class="bad">const stripe = new Stripe("sk_live_51H…");</span>
+
+<span class="c">// ✅ After — 서버 라우트에서만 환경변수로 읽기</span>
+<span class="c">// .env.local  (NEXT_PUBLIC_ 접두사 금지!)</span>
+<span class="c">// STRIPE_SECRET_KEY=sk_live_51H…</span>
+<span class="kw">import</span> Stripe <span class="kw">from</span> "stripe";
+
+<span class="kw">const</span> stripe = <span class="kw">new</span> Stripe(process.env.STRIPE_SECRET_KEY!);
+
+<span class="kw">export async function</span> POST(req: Request) {
+  <span class="kw">const</span> { priceId } = <span class="kw">await</span> req.json();
+  <span class="kw">const</span> session = <span class="kw">await</span> stripe.checkout.sessions.create({
+    mode: "payment",
+    line_items: [{ price: priceId, quantity: 1 }],
+    success_url: `${process.env.APP_URL}/done`,
+  });
+  <span class="kw">return</span> Response.json({ url: session.url });
+}</pre>
+            </div>
+          </div>
+
+          <div class="finding-detail" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+            <div class="fd-head">
+              <span class="sev high">높음</span>
+              <h3>CORS 와일드카드 + 자격 증명 허용 · 오픈 리다이렉트</h3>
+            </div>
+            <p class="fd-desc"><span class="mono">/api/checkout</span> 응답이 모든 출처에 열려 있었고(<span class="mono">Access-Control-Allow-Origin: *</span>), <span class="mono">/auth/callback?next=</span>가 외부 도메인을 검증 없이 그대로 이동시켰습니다. 로그인된 사용자의 응답을 다른 사이트가 읽거나, 신뢰받는 우리 도메인을 거쳐 피싱 사이트로 보내는 데 쓰일 수 있습니다.</p>
+            <div class="ev-label">근거</div>
+            <div class="ev"><span class="k">응답 헤더</span> access-control-allow-origin: <span class="m">*</span>
+             access-control-allow-credentials: <span class="m">true</span>
+<span class="k">리다이렉트</span> GET /auth/callback?next=https://evil.example/login
+             → 302 Location: <span class="m">https://evil.example/login</span></div>
+            <div class="advice">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span><b>조치:</b> 허용할 출처를 배열로 고정하고 <span class="mono">*</span>와 <span class="mono">credentials</span>를 함께 쓰지 마세요. 리다이렉트 대상은 사이트 내부 상대 경로만 허용합니다.</span>
+            </div>
+            <div class="fix-label">수정 코드 — CORS 허용 목록 + 안전한 리다이렉트</div>
+            <div class="code-wrap">
+              <div class="code-head"><span>middleware.ts · auth/callback</span><button class="copy-btn" data-copy="code-3">복사</button></div>
+              <pre id="code-3"><span class="c">// ❌ Before</span>
+<span class="bad">res.headers.set("Access-Control-Allow-Origin", "*");
+res.headers.set("Access-Control-Allow-Credentials", "true");
+const next = req.nextUrl.searchParams.get("next");
+return NextResponse.redirect(next!);</span>
+
+<span class="c">// ✅ After — 허용 출처만 반사 + 상대 경로만 리다이렉트</span>
+<span class="kw">const</span> ALLOWED = ["https://demo-shop.vercel.app"];
+
+<span class="kw">function</span> withCors(req: Request, res: Response) {
+  <span class="kw">const</span> origin = req.headers.get("origin");
+  <span class="kw">if</span> (origin &amp;&amp; ALLOWED.includes(origin)) {
+    res.headers.set("Access-Control-Allow-Origin", origin);
+    res.headers.set("Vary", "Origin");
+    res.headers.set("Access-Control-Allow-Credentials", "true");
+  }
+  <span class="kw">return</span> res;
+}
+
+<span class="kw">function</span> safeNext(raw: string | null): string {
+  <span class="kw">if</span> (!raw || !raw.startsWith("/") || raw.startsWith("//")) <span class="kw">return</span> "/";
+  <span class="kw">const</span> u = <span class="kw">new</span> URL(raw, "https://demo-shop.vercel.app");
+  <span class="kw">return</span> u.origin === "https://demo-shop.vercel.app" ? u.pathname + u.search : "/";
+}</pre>
+            </div>
+          </div>
+
+          <div class="finding-detail" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+            <div class="fd-head">
+              <span class="sev high">높음</span>
+              <h3>인증 미적용 AI API 엔드포인트 — POST /api/generate</h3>
+            </div>
+            <p class="fd-desc">로그인하지 않은 상태에서도 <span class="mono">/api/generate</span>가 200을 돌려주었습니다. 서버 라우트에서 세션을 확인하지 않고 OpenAI 키를 대신 호출하는 구조라면, URL만 알면 누구나 무료로 AI를 돌려 요금이 청구될 수 있습니다. 무료 계정으로 Pro 전용 API가 열리는 "브라우저에만 있는 결제 벽"과 IDOR도 같은 점검에서 확인합니다.</p>
+            <div class="ev-label">근거</div>
+            <div class="ev"><span class="k">요청</span> POST /api/generate   (Authorization · 쿠키 없음)
+<span class="k">응답</span> 200 OK · 4.2s · {"text":"…"}  →  <span class="m">서버 인증 확인 없음</span>
+<span class="k">코드</span> app/api/generate/route.ts  →  supabase.auth.getUser() 호출 없음
+<span class="k">참고</span> 클라이언트에서 api.openai.com 직접 호출 흔적 1건</div>
+            <div class="advice">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span><b>조치:</b> 모든 <span class="mono">/api/*</span>에서 서버 세션을 확인하고 401을 돌려주세요. 사용자·IP별 속도 제한과 Pro 권한 확인을 서버에서 걸고, AI 호출은 서버 프록시 한 곳으로 모읍니다.</span>
+            </div>
+            <div class="fix-label">수정 코드 — 서버 세션 확인 + 속도 제한</div>
+            <div class="code-wrap">
+              <div class="code-head"><span>app/api/generate/route.ts</span><button class="copy-btn" data-copy="code-4">복사</button></div>
+              <pre id="code-4"><span class="c">// ❌ Before — 누구나 호출 가능, 키는 서버가 대신 사용</span>
+<span class="bad">export async function POST(req: Request) {
+  const { prompt } = await req.json();
+  return Response.json(await callOpenAI(prompt));
+}</span>
+
+<span class="c">// ✅ After — 서버에서 세션·권한·속도 제한 확인</span>
+<span class="kw">import</span> { createServerClient } <span class="kw">from</span> "@supabase/ssr";
+<span class="kw">import</span> { cookies } <span class="kw">from</span> "next/headers";
+
+<span class="kw">export async function</span> POST(req: Request) {
+  <span class="kw">const</span> supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookies: () => cookies() },
+  );
+
+  <span class="kw">const</span> { data: { user } } = <span class="kw">await</span> supabase.auth.getUser();
+  <span class="kw">if</span> (!user) <span class="kw">return new</span> Response("Unauthorized", { status: 401 });
+
+  <span class="c">// 사용자별 분당 10회 제한 (예: Upstash Ratelimit)</span>
+  <span class="kw">const</span> { success } = <span class="kw">await</span> ratelimit.limit(user.id);
+  <span class="kw">if</span> (!success) <span class="kw">return new</span> Response("Too Many Requests", { status: 429 });
+
+  <span class="kw">const</span> { prompt } = <span class="kw">await</span> req.json();
+  <span class="kw">return</span> Response.json(<span class="kw">await</span> callOpenAI(prompt));
+}</pre>
+            </div>
+          </div>
+
+          <div class="finding-detail" id="panel-5" role="tabpanel" aria-labelledby="tab-5" hidden>
+            <div class="fd-head">
+              <span class="sev med">보통</span>
+              <h3>웹훅 서명 검증 누락 · 사용자 URL 서버 fetch (SSRF)</h3>
+            </div>
+            <p class="fd-desc">결제 웹훅 핸들러가 Stripe 서명(<span class="mono">stripe-signature</span>)을 확인하지 않고 본문의 <span class="mono">orderId</span>를 믿고 <span class="mono">paid</span>로 바꿉니다. 누구나 위조 요청 한 번으로 유료 기능을 열 수 있습니다. 또 <span class="mono">/api/image?url=</span>이 사용자 입력 주소를 검증 없이 서버에서 불러와 내부 주소(<span class="mono">127.0.0.1</span>, 클라우드 메타데이터)로 요청을 보낼 수 있습니다(SSRF).</p>
+            <div class="ev-label">근거</div>
+            <div class="ev"><span class="k">파일</span> app/api/webhooks/stripe/route.ts
+<span class="k">패턴</span> <span class="m">stripe.webhooks.constructEvent 없음</span> · req.json()을 그대로 신뢰
+<span class="k">파일</span> app/api/image/route.ts  →  fetch(req.query.url) 검증 없음
+<span class="k">위험</span> http://169.254.169.254/latest/meta-data/ · http://127.0.0.1:6379/</div>
+            <div class="advice">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span><b>조치:</b> 웹훅은 원본 바디 + 서명으로 검증한 뒤 금액·주문번호를 대조하고, 서버가 보낸 URL은 <span class="mono">https</span>만 허용하고 DNS 결과가 사설·루프백 IP면 차단하세요.</span>
+            </div>
+            <div class="fix-label">수정 코드 — 웹훅 서명 검증 + SSRF 차단</div>
+            <div class="code-wrap">
+              <div class="code-head"><span>app/api/webhooks/stripe/route.ts · lib/safeFetch.ts</span><button class="copy-btn" data-copy="code-5">복사</button></div>
+              <pre id="code-5"><span class="c">// ✅ 웹훅 — 서명 검증 후에만 주문 상태 변경</span>
+<span class="kw">import</span> Stripe <span class="kw">from</span> "stripe";
+<span class="kw">import</span> { headers } <span class="kw">from</span> "next/headers";
+
+<span class="kw">const</span> stripe = <span class="kw">new</span> Stripe(process.env.STRIPE_SECRET_KEY!);
+
+<span class="kw">export async function</span> POST(req: Request) {
+  <span class="kw">const</span> body = <span class="kw">await</span> req.text();          <span class="c">// 원본 바디 그대로</span>
+  <span class="kw">const</span> sig = headers().get("stripe-signature")!;
+  <span class="kw">let</span> event: Stripe.Event;
+  <span class="kw">try</span> {
+    event = stripe.webhooks.constructEvent(
+      body, sig, process.env.STRIPE_WEBHOOK_SECRET!,
+    );
+  } <span class="kw">catch</span> {
+    <span class="kw">return new</span> Response("Invalid signature", { status: 400 });
+  }
+  <span class="kw">if</span> (event.type === "checkout.session.completed") {
+    <span class="kw">await</span> markOrderPaid(event.data.object.id, event.data.object.amount_total!);
+  }
+  <span class="kw">return</span> Response.json({ received: <span class="kw">true</span> });
+}
+
+<span class="c">// ✅ SSRF — https만 허용, 사설/루프백 IP 차단</span>
+<span class="kw">import</span> dns <span class="kw">from</span> "node:dns/promises";
+<span class="kw">import</span> net <span class="kw">from</span> "node:net";
+
+<span class="kw">function</span> isPrivate(ip: string) {
+  <span class="kw">return</span> net.isIP(ip) &amp;&amp; (
+    ip.startsWith("10.") || ip.startsWith("192.168.") ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+    ip.startsWith("127.") || ip.startsWith("169.254.") || ip === "::1"
+  );
+}
+
+<span class="kw">export async function</span> safeFetch(raw: string) {
+  <span class="kw">const</span> u = <span class="kw">new</span> URL(raw);
+  <span class="kw">if</span> (u.protocol !== "https:") <span class="kw">throw new</span> Error("https only");
+  <span class="kw">const</span> { address } = <span class="kw">await</span> dns.lookup(u.hostname);
+  <span class="kw">if</span> (isPrivate(address)) <span class="kw">throw new</span> Error("blocked host");
+  <span class="kw">return</span> fetch(u, { redirect: "manual" });
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">03 — How it works</div>
+        <h2>신청부터 리포트까지 3단계</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="step-n">STEP 01</div>
+          <h3>이메일로 5줄 신청</h3>
+          <p><span class="mono">meta3535@gmail.com</span>으로 점검할 공개 URL(또는 GitHub 공개 저장소)과 만든 도구를 보내 주세요. 선착순 10개 앱까지 무료입니다.</p>
+          <div class="mini">영업일 기준 2~3일 · 접수 순서대로</div>
+        </article>
+        <article class="step">
+          <div class="step-n">STEP 02</div>
+          <h3>읽기 전용 스캔 + 사람 확인</h3>
+          <p>스캐너가 공개된 응답·번들·저장소만 GET으로 조회합니다(요청 상한 60회, 요청 간 0.25초). 자동 점검으로 잡히지 않는 항목은 체크리스트로 확인합니다.</p>
+          <div class="mini">GET only · POST/PUT/DELETE 없음 · 비밀번호 추측 없음</div>
+        </article>
+        <article class="step">
+          <div class="step-n">STEP 03</div>
+          <h3>수정 코드가 붙은 리포트</h3>
+          <p>위험도(심각·높음·보통·낮음)별로 발견 항목을 정리하고, 각 항목마다 바로 붙여넣을 수 있는 수정 코드·SQL과 복붙용 수정 프롬프트를 보내 드립니다.</p>
+          <div class="mini">JSON·텍스트 리포트 · 마스킹된 근거만</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="block" id="safety">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">04 — Scope &amp; safety</div>
+        <h2>읽기 전용으로만 봅니다. 하지 않는 것을 먼저 알려드립니다.</h2>
+      </div>
+      <div class="safety-grid">
+        <div class="safety do">
+          <h3><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="m8 12.4 2.7 2.7L16 9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>이렇게 점검합니다</h3>
+          <ul>
+            <li>공개된 URL과 GitHub 공개 저장소만 GET으로 조회</li>
+            <li>응답 크기·요청 횟수·속도 제한 (최대 60회, 0.25초 간격)</li>
+            <li>비밀키는 마스킹해 근거에만 표시 (앞 8자·끝 4자)</li>
+            <li>Supabase는 <span class="mono">limit=0</span> + count로 행 수만 확인</li>
+            <li><span class="mono">/.env</span>는 변수 이름만 기록, 값은 저장하지 않음</li>
+            <li>본인 소유이거나 점검 권한이 있는 서비스만</li>
+          </ul>
+        </div>
+        <div class="safety dont">
+          <h3><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>이건 하지 않습니다</h3>
+          <ul>
+            <li>비밀번호·DB 접속 정보·결제 정보·고객 데이터 요청</li>
+            <li>로그인 시도, 비밀번호 추측, 무차별 대입</li>
+            <li>POST·PUT·PATCH·DELETE 등 상태를 바꾸는 요청</li>
+            <li>행 데이터 내려받기, 디렉터리 브루트포스</li>
+            <li>부하를 주는 호출, 사설·로컬 네트워크 접근</li>
+            <li>사이트 설정 변경이나 삭제</li>
+          </ul>
+        </div>
+      </div>
+      <div class="disclaimer">※ 이 서비스는 출시 전 사전 점검이며 <b>침투테스트 인증이 아닙니다.</b> 자동 점검은 패턴 기반이라 오탐·누락이 있을 수 있고, 100% 보안을 보장하지 않습니다. 중요한 서비스는 전문 업체의 정식 감사도 함께 받으시길 권합니다.</div>
+    </div>
+  </section>
+
+  <!-- APPLY -->
+  <section class="block" id="apply">
+    <div class="wrap">
+      <div class="apply">
+        <div>
+          <div class="kicker">05 — Free audit</div>
+          <h2>선착순 10개 앱, 무료 진단 신청</h2>
+          <p class="apply-lead">지금은 검증 단계라 10개 앱까지 무료로 점검합니다. 결과를 보시고 좋았던 점·부족한 점을 솔직하게 알려 주시면 다음 버전에 반영하겠습니다.</p>
+          <div class="seats" aria-label="선착순 10개 중 남은 자리 10개"><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i></div>
+          <div class="seats-cap">남은 자리 10 / 10 · 접수는 이메일 도착 순서</div>
+          <div class="apply-contact">
+            <a class="btn btn-primary" href="mailto:meta3535@gmail.com?subject=%5B%EB%AC%B4%EB%A3%8C%20%EB%B3%B4%EC%95%88%20%EC%A0%90%EA%B2%80%20%EC%8B%A0%EC%B2%AD%5D%20%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9%20%EC%95%B1&body=1%29%20%EC%9D%B4%EB%A6%84%2F%EB%8B%89%EB%84%A4%EC%9E%84%3A%20%0A2%29%20%EB%8B%B5%EC%9E%A5%EB%B0%9B%EC%9D%84%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A3%29%20%EC%A0%90%EA%B2%80%ED%95%A0%20%EA%B3%B5%EA%B0%9C%20URL%20%EB%98%90%EB%8A%94%20GitHub%20%EC%A0%80%EC%9E%A5%EC%86%8C%3A%20%0A4%29%20%EB%A7%8C%EB%93%A0%20%EB%8F%84%EA%B5%AC%20%28Cursor%20%2F%20Lovable%20%2F%20Bolt%20%2F%20Replit%20%2F%20Claude%20Code%20%2F%20v0%20%2F%20%EA%B8%B0%ED%83%80%29%3A%20%0A5%29%20%22%EB%B3%B8%EC%9D%B8%20%EC%86%8C%EC%9C%A0%20%EB%98%90%EB%8A%94%20%EC%A0%90%EA%B2%80%20%EA%B6%8C%ED%95%9C%EC%9D%B4%20%EC%9E%88%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%EC%9D%B4%EB%A9%B0%20%EC%B9%A8%ED%88%AC%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%9D%B8%EC%A6%9D%EC%9D%B4%20%EC%95%84%EB%8B%8C%20%EC%B6%9C%EC%8B%9C%20%EC%A0%84%20%EC%82%AC%EC%A0%84%20%EC%A0%90%EA%B2%80%EC%9E%84%EC%97%90%20%EB%8F%99%EC%9D%98%ED%95%A9%EB%8B%88%EB%8B%A4.%22%20%28%EC%98%88%29%0A">이메일로 무료 진단 신청하기</a>
+            <span class="mail">meta3535@gmail.com</span>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="form-head"><span>신청 메일 양식 — 복사해서 보내 주세요</span><button class="copy-btn" data-copy="apply-form">복사</button></div>
+          <pre id="apply-form">제목: [무료 보안 점검 신청] (앱 이름)
+
+1) 이름/닉네임:
+2) 답장받을 이메일:
+3) 점검할 공개 URL 또는 GitHub 저장소:
+4) 만든 도구 (Cursor / Lovable / Bolt / Replit / Claude Code / v0 / 기타):
+5) "본인 소유 또는 점검 권한이 있는 서비스이고, 침투테스트 인증이 아닌 출시 전 사전 점검 목적임에 동의합니다." (예)</pre>
+          <div class="form-note">· 비밀번호·API 키·DB 접속 정보는 보내지 마세요. 공개된 주소만으로 점검합니다.<br>· 접수되면 이메일로 접수 확인과 예상 완료일을 회신드립니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="brandline">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.6v5.7c0 4.6 3.1 8.2 7.5 10.2 4.4-2 7.5-5.6 7.5-10.2V5.6L12 2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.4 12.1 2.5 2.5 4.7-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      메가보안 연구소 · 바이브코딩 보안 무료점검
+    </div>
+    <div>문의 <a href="mailto:meta3535@gmail.com">meta3535@gmail.com</a> · <a href="https://github.com/0mega-00/vibe-security-audit" target="_blank" rel="noopener">스캐너 소스</a></div>
+    <div>출시 전 사전 점검 · 침투테스트 인증 아님 · 100% 보안 보장 아님</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+  function select(id) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-target') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) { p.hidden = p.id !== id; });
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t.getAttribute('data-target')); });
+    t.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') next = tabs[0];
+      if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) { e.preventDefault(); next.focus(); select(next.getAttribute('data-target')); }
+    });
+  });
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if (!el) return;
+      var txt = el.innerText;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '복사됨';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { fallback(txt, done); });
+      } else { fallback(txt, done); }
+    });
+  });
+
+  function fallback(txt, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>
