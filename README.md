@@ -2,9 +2,11 @@
 
 Cursor · Lovable · Bolt · Replit 등 AI 코딩 도구로 만든 앱을 위한 **읽기 전용(GET) 출시 전 보안 사전 점검** 도구와 소개 페이지입니다.
 
-- **공개 페이지 (GitHub Pages)**: <https://0mega-00.github.io/vibe-security-audit/>
-- **진단 리포트 샘플 UI**: <https://0mega-00.github.io/vibe-security-audit/#report>
+- **공개 페이지 (GitHub Pages)**: <https://0mega-00.github.io/gstack/>
+- **진단 리포트 샘플 UI**: <https://0mega-00.github.io/gstack/#report>
 - **무료 진단 신청**: 선착순 10개 앱 · <meta3535@gmail.com>
+
+> 참고: GitHub 연결 권한상 새 저장소 생성이 막혀, 공개 포크 `0mega-00/gstack`의 `gh-pages` 브랜치에 배포했습니다. (기본 브랜치 `main`은 건드리지 않음)
 
 ## 이 저장소에 있는 것
 
