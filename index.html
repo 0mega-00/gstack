@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>바이브코딩 보안 무료점검 — 출시 전 5대 보안 취약점 읽기 전용 스캐너 | 메가보안 연구소</title>
-<meta name="description" content="Cursor·Lovable·Bolt로 만든 앱의 출시 전 5대 보안 취약점(Supabase RLS, 시크릿 키 노출, CORS·오픈 리다이렉트, 인증 미적용 API, SSRF·웹훅)을 읽기 전용으로 점검하고 수정 코드·SQL 리포트를 제공합니다. 선착순 10개 앱 무료.">
+<meta name="description" content="Cursor·Lovable·Bolt로 만든 앱의 출시 전 5대 보안 취약점(Supabase RLS, 시크릿 키 노출, IDOR, 결제 벽·웹훅, 열린 AI API)을 읽기 전용으로 점검하고 수정 코드·SQL과 1회 무료 재점검까지 제공합니다. 점검할 URL과 이메일, 두 칸만 보내면 됩니다. 선착순 10개 앱 무료.">
 <meta property="og:title" content="바이브코딩 보안 무료점검 — 메가보안 연구소">
 <meta property="og:description" content="AI로 만든 앱 출시 전, 읽기 전용 5대 보안 취약점 스캐너와 수정 코드 리포트. 선착순 10개 앱 무료 진단.">
 <meta property="og:type" content="website">
@@ -232,7 +232,7 @@
   .code-wrap pre .kw { color: #8DB9FF; }
 
   /* ---------- process ---------- */
-  .steps { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .steps { margin-top: 34px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; }
   .step-n { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
   .step h3 { margin-top: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
@@ -250,6 +250,17 @@
   .safety li { font-size: 14px; color: var(--muted); line-height: 1.6; padding-left: 16px; position: relative; }
   .safety li::before { content: ""; position: absolute; left: 0; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
   .disclaimer { margin-top: 14px; font-size: 12.5px; color: var(--faint); line-height: 1.7; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
+  .scope-box { margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .scope { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+  .scope.include { border-color: rgba(74, 222, 128, 0.28); }
+  .scope.exclude { border-color: rgba(255, 164, 92, 0.3); }
+  .scope h3 { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .scope.include h3 { color: var(--green); }
+  .scope.exclude h3 { color: var(--high); }
+  .scope ul { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .scope li { font-size: 14px; color: var(--muted); line-height: 1.6; padding-left: 16px; position: relative; }
+  .scope li::before { content: ""; position: absolute; left: 0; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+  .scope li b { color: var(--text); }
 
   /* ---------- apply ---------- */
   .apply { margin-top: 34px; background: linear-gradient(160deg, #111C2D 0%, #0E1520 55%, #0B111A 100%); border: 1px solid rgba(79, 157, 255, 0.28); border-radius: 24px; padding: 36px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; position: relative; overflow: hidden; }
@@ -274,6 +285,46 @@
   .foot .brandline svg { width: 18px; height: 18px; color: var(--accent); }
   .foot a:hover { color: var(--text); text-decoration: underline; }
 
+  /* ---------- v2: warning & promise ---------- */
+  .warn-box { margin-top: 30px; display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px; border-radius: 16px; border: 1px solid rgba(255, 164, 92, 0.34); border-left: 4px solid var(--high); background: linear-gradient(180deg, rgba(255, 115, 130, 0.09), rgba(255, 164, 92, 0.05)); }
+  .warn-box > svg { width: 22px; height: 22px; color: var(--high); flex: none; margin-top: 2px; }
+  .warn-box h3 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.45; }
+  .warn-box p { margin-top: 6px; font-size: 14.5px; line-height: 1.75; color: var(--muted); }
+  .warn-box p b { color: var(--text); }
+  .warn-box .warn-sub { margin-top: 8px; font-size: 13px; color: var(--faint); }
+  .promise-bar { margin-top: 22px; display: flex; gap: 14px; align-items: center; padding: 16px 20px; border-radius: 16px; background: var(--green-soft); border: 1px solid rgba(74, 222, 128, 0.3); }
+  .promise-bar svg { width: 22px; height: 22px; color: var(--green); flex: none; }
+  .promise-bar p { font-size: 14px; line-height: 1.65; color: #C9E8D6; }
+  .promise-bar b { color: #E9FFF2; }
+  .check .risk { margin-top: 4px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.66; color: #F1DCC8; background: rgba(255, 164, 92, 0.08); border: 1px solid rgba(255, 164, 92, 0.24); border-radius: 11px; padding: 10px 12px; }
+  .check .risk b { flex: none; font-size: 12px; font-weight: 800; color: var(--high); background: var(--high-soft); border-radius: 6px; padding: 2px 7px; margin-top: 1px; white-space: nowrap; }
+  .recheck-note { margin-top: 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 13px 18px; border-radius: 14px; background: var(--green-soft); border: 1px solid rgba(74, 222, 128, 0.28); font-size: 14px; color: #C9E8D6; line-height: 1.6; }
+  .recheck-note b { color: #E9FFF2; }
+  .recheck-note .tag { color: var(--green); background: rgba(74, 222, 128, 0.16); border-color: rgba(74, 222, 128, 0.3); }
+
+  /* ---------- v2: alternatives ---------- */
+  .alt-grid { margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .alt-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .alt-card h3 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
+  .alt-card p { font-size: 14px; color: var(--muted); line-height: 1.68; }
+  .alt-card .ex { font-family: var(--mono); font-size: 11.8px; color: #C7D3E4; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; line-height: 1.7; white-space: pre-wrap; overflow-x: auto; }
+  .alt-card .ex b { color: var(--accent); font-weight: 600; }
+  .alt-card .hint { margin-top: auto; font-size: 12px; color: var(--faint); line-height: 1.6; }
+
+  /* ---------- v2: apply form ---------- */
+  .apply-promise { margin-top: 20px; display: flex; gap: 11px; align-items: flex-start; padding: 13px 15px; border-radius: 13px; background: rgba(74, 222, 128, 0.09); border: 1px solid rgba(74, 222, 128, 0.3); font-size: 13.5px; line-height: 1.65; color: #C9E8D6; }
+  .apply-promise svg { width: 18px; height: 18px; color: var(--green); flex: none; margin-top: 2px; }
+  .apply-promise b { color: #E9FFF2; }
+  .form-body { padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .field input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.045); color: var(--text); font-family: var(--mono); font-size: 12.5px; outline: none; }
+  .field input:focus { border-color: rgba(79, 157, 255, 0.6); box-shadow: 0 0 0 3px rgba(79, 157, 255, 0.15); }
+  .field input::placeholder { color: var(--faint); }
+  .form-body .btn { width: 100%; }
+  .form-hint { font-size: 12px; color: var(--faint); line-height: 1.6; }
+  .form-subhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--faint); font-family: var(--mono); background: rgba(255, 255, 255, 0.02); }
+
   /* ---------- responsive ---------- */
   @media (max-width: 1000px) {
     .hero-grid { grid-template-columns: 1fr; gap: 36px; }
@@ -281,13 +332,18 @@
     .report-grid { grid-template-columns: 1fr; }
     .finding-list { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; padding: 10px; }
     .finding-btn { min-width: 250px; flex: 1 0 250px; }
-    .steps { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .alt-grid { grid-template-columns: 1fr; }
     .apply { grid-template-columns: 1fr; padding: 28px 22px; }
   }
   @media (max-width: 720px) {
     .wrap { padding: 0 16px; }
     .checks { grid-template-columns: 1fr; }
     .safety-grid { grid-template-columns: 1fr; }
+    .scope-box { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .warn-box, .promise-bar { flex-direction: column; gap: 10px; }
+    .check .risk { flex-direction: column; gap: 6px; }
     .hero-cta .btn { flex: 1 1 100%; }
     .finding-detail { padding: 20px 16px 22px; }
     .report-top, .report-summary { padding-left: 16px; padding-right: 16px; }
@@ -307,6 +363,7 @@
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#checks">5대 취약점</a>
       <a href="#report">리포트 샘플</a>
+      <a href="#alternatives">자가 진단</a>
       <a href="#how">진행 방식</a>
       <a href="#safety">안전 기준</a>
       <a class="nav-cta" href="#apply">무료 진단 신청</a>
@@ -320,17 +377,17 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow"><span class="dot"></span>읽기 전용 5대 보안 취약점 사전 스캐너 · 선착순 10개 앱 무료</span>
+        <span class="eyebrow"><span class="dot"></span>읽기 전용 5대 보안 취약점 사전 스캐너 · 선착순 10개 앱 무료 · 수정 후 1회 재점검 포함</span>
         <h1>Cursor·Lovable·Bolt로 만든 앱,<br>출시 전 <span class="hl">5대 보안 취약점</span>을<br>자동 점검합니다.</h1>
-        <p class="lead">공개 URL이나 GitHub 공개 저장소만 <strong>읽기 전용(GET)</strong>으로 조회해 Supabase RLS 우회, 번들 속 시크릿 키, CORS·오픈 리다이렉트, 인증 없는 API, SSRF·웹훅 검증 누락을 확인합니다. 발견 항목마다 <strong>복사해서 바로 붙여넣는 수정 코드·SQL</strong>을 함께 드립니다.</p>
+        <p class="lead">공개 URL이나 GitHub 공개 저장소만 <strong>읽기 전용(GET)</strong>으로 조회해 Supabase RLS, 번들 속 시크릿 키, IDOR, 브라우저에만 있는 결제 벽·웹훅, 열려 있는 AI API를 확인합니다. 발견 항목마다 <strong>복사해서 바로 붙여넣는 수정 코드·SQL</strong>을 드리고, 직접 고친 뒤 <strong>1회 무료 재점검</strong>까지 봐 드립니다.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#apply">선착순 10개 앱 무료 진단 신청</a>
           <a class="btn btn-ghost" href="#report">진단 리포트 샘플 보기</a>
         </div>
         <div class="trust-row">
           <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>읽기 전용 GET만</span>
-          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>비밀번호·DB 접속 정보 요청 없음</span>
-          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>영업일 2~3일 리포트</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>결과는 신청 이메일로만 · 절대 비공개</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>수정 후 1회 무료 재점검</span>
         </div>
       </div>
 
@@ -349,12 +406,30 @@
           <hr>
           <div><span class="crit">1. [심각]</span> Supabase RLS 꺼짐 의심 — public.users 3행 조회 가능</div>
           <div><span class="crit">2. [심각]</span> Stripe 시크릿 키 노출 (sk_live_…) — /assets/app.js</div>
-          <div><span class="high">3. [높음]</span> CORS 와일드카드 + 자격 증명 허용</div>
-          <div><span class="high">4. [높음]</span> 인증 미적용 API — /api/generate</div>
-          <div><span class="med">5. [보통]</span> 웹훅 서명 검증 누락 · SSRF 위험 경로</div>
+          <div><span class="high">3. [높음]</span> IDOR — /api/orders/:id 남의 주문 조회 가능</div>
+          <div><span class="high">4. [높음]</span> 결제 벽·웹훅 서명 검증 누락 — /api/webhooks/stripe</div>
+          <div><span class="med">5. [보통]</span> 인증·속도 제한 없는 AI API — /api/generate</div>
           <div class="dim">+ 수정 SQL·코드 스니펫 5건 첨부</div>
         </div>
         <div class="term-foot"><span><b>규칙 20종</b> · 시크릿·.env·.git·헤더·Supabase</span><span>출력 예시 (데모 도메인)</span></div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <!-- 비공개 약속 -->
+      <div class="promise-bar" role="note" aria-label="진단 결과 비공개 약속">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14.3v2.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <p><b>진단 결과는 신청하신 이메일로만 전달하며, 허락 없이 외부나 사례로 절대 공개하지 않습니다.</b><br>읽기 전용(GET)으로만 보고, 데이터를 따로 모으거나 설정을 바꾸지 않습니다.</p>
+      </div>
+
+      <!-- 방치 시 위험 경고 -->
+      <div class="warn-box" role="note" aria-label="방치 시 위험 안내">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>
+          <h3>출시 직후엔 괜찮아 보여도, 사고는 요청 한 번으로 옵니다</h3>
+          <p>자동 스캐너가 훑어 가거나, 호기심에 주소를 한 번 바꿔 열어 본 것만으로 <b>회원 개인정보 유출(통지·과태료 리스크)</b>, <b>하룻밤 사이 수십~수백만 원 API 요금 폭탄</b>, <b>결제 우회로 인한 매출 손실</b>, <b>서비스 신뢰 추락</b>으로 이어질 수 있습니다. 사고가 난 뒤 수습하는 비용은 출시 전 10분 점검과 비교가 안 됩니다.</p>
+          <p class="warn-sub">겁을 드리려는 게 아닙니다. 실제로 가장 먼저, 가장 흔하게 터지는 다섯 곳이라서 적었습니다.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -365,42 +440,48 @@
       <div class="sec-head">
         <div class="kicker">01 — What we scan</div>
         <h2>AI가 만들어 준 앱이 반복해서 뚫리는 5곳</h2>
-        <p class="sec-sub">AI 코딩 도구는 기능은 빠르게 만들어 주지만 "누가 무엇을 볼 수 있는가"는 따로 챙겨 주지 않습니다. 스캐너가 자동으로 잡는 항목과, 리포트에서 사람이 한 번 더 확인하는 항목을 구분해 표시합니다.</p>
+        <p class="sec-sub">AI 코딩 도구는 기능은 빠르게 만들어 주지만 "누가 무엇을 볼 수 있는가"는 따로 챙겨 주지 않습니다. 각 항목마다 <b>방치하면 실제로 벌어지는 일</b>을 한 줄로 붙였습니다. 어렵게 느껴지면 그 줄부터 읽어 보세요.</p>
       </div>
 
       <div class="checks">
         <article class="check">
           <div class="check-top"><span class="check-num">01</span><span class="tag auto">자동 스캔</span></div>
-          <h3>Supabase RLS 미적용 — anon key 우회 조회<span class="en">Supabase RLS bypass via public anon key</span></h3>
+          <h3>DB가 누구에게나 열려 있음<span class="en">Supabase RLS 미적용 · anon key 우회 조회</span></h3>
           <p>브라우저에 공개된 anon 키로 PostgREST 스키마를 읽고, 각 테이블은 <b>행 수만</b>(<span class="mono">limit=0</span> + <span class="mono">count=exact</span>) 세어 RLS가 꺼진 것으로 의심되는 테이블을 찾습니다. 이메일·요금제 같은 행 데이터는 내려받지 않습니다.</p>
           <div class="ex">GET /rest/v1/users?select=*&amp;limit=0  →  <b>Content-Range: 0-0/3</b>  (RLS 꺼짐 의심)</div>
+          <div class="risk"><b>방치하면</b><span>회원 테이블이 사실상 인터넷에 열린 상태입니다. 누군가 한 번 열어 보면 이메일·닉네임은 물론 주문 기록까지 통째로 내려갑니다. 개인정보 유출 통지와 과태료, 그리고 한 번 생긴 "위험한 앱"이라는 인상은 좀처럼 지워지지 않습니다.</span></div>
         </article>
 
         <article class="check">
           <div class="check-top"><span class="check-num">02</span><span class="tag auto">자동 스캔</span></div>
-          <h3>클라이언트 번들 내 API·시크릿 키 노출<span class="en">Secrets in client bundle (.env / .git included)</span></h3>
+          <h3>비밀 키가 자바스크립트에 그대로<span class="en">클라이언트 번들 내 API·시크릿 키 노출 (.env / .git 포함)</span></h3>
           <p>HTML·JS 번들에서 Supabase service_role JWT, OpenAI <span class="mono">sk-</span>, Stripe <span class="mono">sk_live_</span>, 토스페이먼츠 <span class="mono">live_sk_</span>, 포트원·카카오페이 시크릿, PEM 개인키를 마스킹해 탐지합니다. <span class="mono">/.env</span>·<span class="mono">/.git</span> 노출과 기본 보안 헤더 누락도 함께 봅니다.</p>
           <div class="ex">/assets/app.js  →  <b>sk_live_…(총 44자, 끝 4자 1234)</b>  ·  /.env 200 (변수 이름만 기록)</div>
+          <div class="risk"><b>방치하면</b><span>키가 번들에 들어간 순간 이미 공개된 것입니다. 누군가 대신 환불하거나 데이터를 꺼내 가도 막을 수 없고, AI·DB 청구서는 하룻밤 사이 수십~수백만 원으로 뛸 수 있습니다. 키를 폐기·재발급하기 전까지는 계속 열려 있습니다.</span></div>
         </article>
 
         <article class="check">
           <div class="check-top"><span class="check-num">03</span><span class="tag mixed">자동 흔적 + 수동 확인</span></div>
-          <h3>CORS 와일드카드 · 오픈 리다이렉트<span class="en">CORS wildcard with credentials · open redirect</span></h3>
-          <p>응답 헤더의 <span class="mono">Access-Control-Allow-Origin: *</span> + credentials 조합과, <span class="mono">next</span>·<span class="mono">redirect</span>·<span class="mono">returnUrl</span> 파라미터를 검증 없이 이동시키는 코드를 찾습니다. 외부 사이트가 로그인된 사용자의 응답을 읽거나 피싱 경유지로 쓰는 것을 막습니다.</p>
+          <h3>ID만 바꾸면 남의 데이터<span class="en">IDOR — 로그인은 확인하지만 소유자 확인이 빠진 API</span></h3>
+          <p>공개된 코드에서 로그인 여부만 확인하고 <span class="mono">user_id</span> 같은 소유자 조건 없이 id로 조회하는 <span class="mono">/api/orders/:id</span> 류의 경로를 찾습니다. 계정 두 개로 직접 확인할 수 있는 체크리스트도 함께 드립니다.</p>
+          <div class="ex">GET /api/orders/1042  (내 세션)  →  <b>200 OK · 다른 사용자의 주문 반환</b>  (소유자 확인 없음)</div>
+          <div class="risk"><b>방치하면</b><span>로그인만 하면 누구나 주소 끝 번호를 1씩 바꿔 남의 주문·쪽지·연락처를 읽습니다. 화면에 버튼이 없어도 API는 대답하기 때문에, 실제로 터지면 앱 전체를 잠가야 할 수도 있습니다.</span></div>
         </article>
 
         <article class="check">
           <div class="check-top"><span class="check-num">04</span><span class="tag mixed">자동 흔적 + 수동 확인</span></div>
-          <h3>인증 미적용 API 엔드포인트<span class="en">Unauthenticated API endpoints · open AI proxy</span></h3>
-          <p>로그인 확인·권한 확인 없이 200을 돌려주는 <span class="mono">/api/*</span> 라우트, 특히 AI 키를 대신 불러 주는 프록시 엔드포인트를 확인합니다. 결제 벽이 브라우저에만 있는 경우(무료 계정으로 Pro API 직접 호출)와 IDOR(남의 id 조회)도 체크리스트로 짚습니다.</p>
-          <div class="ex">POST /api/generate  (세션 쿠키 없음)  →  <b>200 OK · 4.2s</b>  (서버 인증 확인 없음)</div>
+          <h3>결제 벽이 브라우저에만 있음<span class="en">브라우저에만 있는 결제 벽 · 웹훅 서명 검증 누락</span></h3>
+          <p>Pro 기능이 화면에서만 가려져 있고 API는 열려 있는지, 토스페이먼츠·카카오페이·포트원·Stripe 웹훅에서 서명·금액·주문번호를 검증하지 않는 핸들러가 있는지 확인합니다. CORS 와일드카드·오픈 리다이렉트, 사용자 URL을 그대로 불러오는 SSRF 경로도 함께 봅니다.</p>
+          <div class="ex">POST /api/webhooks/stripe  →  <b>constructEvent 서명 검증 없이 order.status = 'paid'</b>  ·  /api/pro UI에서만 가림</div>
+          <div class="risk"><b>방치하면</b><span>돈을 내지 않고도 유료 기능을 여는 요청은 한 줄이면 됩니다. 웹훅 서명을 안 보면 누구나 "결제 완료"를 위조할 수 있어 매출이 새고, 입금 내역과 회원 권한이 어긋난 채 정산을 맞춰야 합니다.</span></div>
         </article>
 
         <article class="check wide">
           <div class="check-top"><span class="check-num">05</span><span class="tag mixed">자동 흔적 + 수동 확인</span></div>
-          <h3>SSRF · 웹훅 서명 검증 누락<span class="en">Server-side request forgery · missing webhook signature verification</span></h3>
-          <p>사용자가 보낸 URL을 서버가 그대로 불러오는 경로(내부 IP·클라우드 메타데이터 <span class="mono">169.254.169.254</span>로 향하는 SSRF)와, 토스페이먼츠·카카오페이·포트원·Stripe 결제 웹훅에서 서명·금액·주문번호를 검증하지 않는 핸들러를 확인합니다. 웹훅 검증이 없으면 누구나 "결제 완료" 요청을 보내 Pro 권한을 얻을 수 있습니다.</p>
-          <div class="ex">POST /api/webhooks/stripe  →  <b>constructEvent 서명 검증 없이 order.status = 'paid'</b>  ·  GET /api/image?url=http://169.254.169.254/…</div>
+          <h3>AI API가 열린 문<span class="en">인증·속도 제한 없는 AI 엔드포인트 (open AI proxy)</span></h3>
+          <p>로그인 확인과 속도 제한 없이 200을 돌려주는 <span class="mono">/api/*</span> 라우트, 특히 AI 키를 대신 불러 주는 프록시 엔드포인트를 확인합니다.</p>
+          <div class="ex">POST /api/generate  (세션 쿠키 없음)  →  <b>200 OK · 4.2s</b>  (서버 인증 확인 없음)</div>
+          <div class="risk"><b>방치하면</b><span>키를 대신 불러 주는 주소만 알아내면 누구나 로그인 없이 공짜로 돌립니다. 그 사용량은 고스란히 내 카드로 청구돼, 하룻밤 사이 수십~수백만 원 청구서로 돌아올 수 있습니다.</span></div>
         </article>
       </div>
     </div>
@@ -412,7 +493,12 @@
       <div class="sec-head">
         <div class="kicker">02 — Sample report UI</div>
         <h2>실제 진단 리포트는 이렇게 생겼습니다</h2>
-        <p class="sec-sub">왼쪽에서 발견 항목을 고르면 근거·조치·수정 코드가 오른쪽에 표시됩니다. 아래는 실제 스캐너 출력 형식을 그대로 옮긴 데모 리포트이며, 키 값은 모두 마스킹된 예시입니다.</p>
+        <p class="sec-sub">왼쪽에서 발견 항목을 고르면 방치했을 때 생기는 일, 근거, 조치, 수정 코드가 오른쪽에 표시됩니다. 아래는 실제 스캐너 출력 형식을 그대로 옮긴 데모 리포트이며, 키 값은 모두 마스킹된 예시입니다.</p>
+      </div>
+
+      <div class="recheck-note">
+        <span class="tag auto">포함</span>
+        <span><b>모든 리포트에</b> 항목별 수정 코드·SQL, 붙여넣기용 수정 프롬프트, 그리고 직접 고치신 뒤 <b>1회 무료 재점검</b>까지 들어갑니다.</span>
       </div>
 
       <div class="report-shell">
@@ -459,9 +545,9 @@
             <button class="finding-btn high" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3" data-target="panel-3" tabindex="-1">
               <span class="bar" aria-hidden="true"></span>
               <span>
-                <span class="fb-top"><span class="sev high">높음</span><span class="fb-src">CORS · REDIRECT</span></span>
-                <span class="fb-title">CORS 와일드카드 + 자격 증명 허용 · 오픈 리다이렉트</span>
-                <span class="fb-file">/api/checkout · /auth/callback?next=</span>
+                <span class="fb-top"><span class="sev high">높음</span><span class="fb-src">IDOR · AUTHZ</span></span>
+                <span class="fb-title">IDOR — 남의 주문이 그대로 조회되는 /api/orders/:id</span>
+                <span class="fb-file">/api/orders/:id · 소유자 확인 없음</span>
               </span>
             </button>
             <button class="finding-btn high" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-4" data-target="panel-4" tabindex="-1">
@@ -560,45 +646,36 @@
           <div class="finding-detail" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
             <div class="fd-head">
               <span class="sev high">높음</span>
-              <h3>CORS 와일드카드 + 자격 증명 허용 · 오픈 리다이렉트</h3>
+              <h3>IDOR — 남의 주문이 그대로 조회되는 /api/orders/:id</h3>
             </div>
-            <p class="fd-desc"><span class="mono">/api/checkout</span> 응답이 모든 출처에 열려 있었고(<span class="mono">Access-Control-Allow-Origin: *</span>), <span class="mono">/auth/callback?next=</span>가 외부 도메인을 검증 없이 그대로 이동시켰습니다. 로그인된 사용자의 응답을 다른 사이트가 읽거나, 신뢰받는 우리 도메인을 거쳐 피싱 사이트로 보내는 데 쓰일 수 있습니다.</p>
+            <p class="fd-desc">로그인했는지는 확인하지만 그 주문이 내 것인지는 보지 않습니다. 주소 끝 번호만 바꿔 넣으면 다른 고객의 주문·배송지·연락처가 그대로 돌아옵니다. 화면에 버튼이 없어도 API가 대답하면 소용없습니다.</p>
             <div class="ev-label">근거</div>
-            <div class="ev"><span class="k">응답 헤더</span> access-control-allow-origin: <span class="m">*</span>
-             access-control-allow-credentials: <span class="m">true</span>
-<span class="k">리다이렉트</span> GET /auth/callback?next=https://evil.example/login
-             → 302 Location: <span class="m">https://evil.example/login</span></div>
+            <div class="ev"><span class="k">요청</span> GET /api/orders/1042   (내 세션)
+<span class="k">응답</span> 200 OK · {"id":1042,"user_id":"다른 사용자","address":"…"}  →  <span class="m">소유자 확인 없음</span>
+<span class="k">코드</span> app/api/orders/[id]/route.ts  →  supabase.auth.getUser() 있음 · user_id 비교 없음</div>
             <div class="advice">
               <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <span><b>조치:</b> 허용할 출처를 배열로 고정하고 <span class="mono">*</span>와 <span class="mono">credentials</span>를 함께 쓰지 마세요. 리다이렉트 대상은 사이트 내부 상대 경로만 허용합니다.</span>
+              <span><b>조치:</b> 조회 전에 <span class="mono">user_id</span>가 지금 로그인한 사용자와 같은지 확인하세요. 목록·수정·삭제 API도 똑같이 막아야 합니다.</span>
             </div>
-            <div class="fix-label">수정 코드 — CORS 허용 목록 + 안전한 리다이렉트</div>
+            <div class="fix-label">수정 코드 — 내 주문인지 서버에서 한 번 더 확인</div>
             <div class="code-wrap">
-              <div class="code-head"><span>middleware.ts · auth/callback</span><button class="copy-btn" data-copy="code-3">복사</button></div>
-              <pre id="code-3"><span class="c">// ❌ Before</span>
-<span class="bad">res.headers.set("Access-Control-Allow-Origin", "*");
-res.headers.set("Access-Control-Allow-Credentials", "true");
-const next = req.nextUrl.searchParams.get("next");
-return NextResponse.redirect(next!);</span>
+              <div class="code-head"><span>app/api/orders/[id]/route.ts</span><button class="copy-btn" data-copy="code-3">복사</button></div>
+              <pre id="code-3"><span class="c">// ❌ Before — 로그인만 확인하고 id로 바로 조회</span>
+<span class="bad">const { data: { user } } = await supabase.auth.getUser();
+if (!user) return new Response("Unauthorized", { status: 401 });
+const { data } = await supabase
+  .from("orders").select("*").eq("id", id).single();
+return Response.json(data);</span>
 
-<span class="c">// ✅ After — 허용 출처만 반사 + 상대 경로만 리다이렉트</span>
-<span class="kw">const</span> ALLOWED = ["https://demo-shop.vercel.app"];
+<span class="c">// ✅ After — user_id까지 한 번에 걸어 내 주문만</span>
+<span class="kw">const</span> { data } = <span class="kw">await</span> supabase
+  .from("orders").select("*")
+  .eq("id", id)
+  .eq("user_id", user.id)
+  .maybeSingle();
 
-<span class="kw">function</span> withCors(req: Request, res: Response) {
-  <span class="kw">const</span> origin = req.headers.get("origin");
-  <span class="kw">if</span> (origin &amp;&amp; ALLOWED.includes(origin)) {
-    res.headers.set("Access-Control-Allow-Origin", origin);
-    res.headers.set("Vary", "Origin");
-    res.headers.set("Access-Control-Allow-Credentials", "true");
-  }
-  <span class="kw">return</span> res;
-}
-
-<span class="kw">function</span> safeNext(raw: string | null): string {
-  <span class="kw">if</span> (!raw || !raw.startsWith("/") || raw.startsWith("//")) <span class="kw">return</span> "/";
-  <span class="kw">const</span> u = <span class="kw">new</span> URL(raw, "https://demo-shop.vercel.app");
-  <span class="kw">return</span> u.origin === "https://demo-shop.vercel.app" ? u.pathname + u.search : "/";
-}</pre>
+<span class="kw">if</span> (!data) <span class="kw">return new</span> Response("Not Found", { status: 404 });
+<span class="kw">return</span> Response.json(data);</pre>
             </div>
           </div>
 
@@ -717,18 +794,64 @@ return NextResponse.redirect(next!);</span>
     </div>
   </section>
 
+  <!-- ALTERNATIVES -->
+  <section class="block" id="alternatives">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">03 — Not ready to share the URL</div>
+        <h2>주소를 그대로 보내기 조심스럽다면, 이렇게 시작해도 됩니다</h2>
+        <p class="sec-sub">아직 공개 전이거나, 링크를 그대로 남에게 보내는 게 찜찜할 때가 있습니다. 아래 셋 중 편한 방법 하나만 골라 주세요. 어느 쪽이든 무료 점검 신청으로 이어집니다.</p>
+      </div>
+
+      <div class="alt-grid">
+        <article class="alt-card">
+          <div class="check-top"><span class="check-num">①</span><span class="tag auto">저장소만</span></div>
+          <h3>GitHub 공개 저장소 주소만 보내기</h3>
+          <p>라이브 주소를 알려 주기 부담스러우면 공개 저장소 링크만 보내 주세요. 코드와 설정 파일에서 5가지를 확인합니다.</p>
+          <div class="ex">https://github.com/<b>내아이디</b>/<b>내저장소</b></div>
+          <div class="hint">비공개 저장소는 볼 수 없습니다. 공개 저장소라도 키 값은 저장하지 않고 마스킹해서만 언급합니다.</div>
+        </article>
+
+        <article class="alt-card">
+          <div class="check-top"><span class="check-num">②</span><span class="tag mixed">일부만 복붙</span></div>
+          <h3>Supabase 정책 SQL · package.json 일부만 복붙</h3>
+          <p>저장소를 통째로 보여 주기 부담스러우면 정책 SQL과 package.json만 보내 주셔도 됩니다. 어떤 테이블에 RLS가 켜져 있는지, 어떤 SDK를 쓰는지 빠르게 볼 수 있습니다.</p>
+          <div class="ex">-- Supabase SQL Editor에 붙여 실행 → 결과만 복사
+select tablename, rowsecurity
+from pg_tables
+where schemaname = 'public';</div>
+          <div class="hint">키·비밀번호가 적힌 줄은 빼고 보내 주세요. 테이블 이름과 RLS 켜짐 여부만으로도 충분합니다.</div>
+        </article>
+
+        <article class="alt-card">
+          <div class="check-top"><span class="check-num">③</span><span class="tag auto">1분 자가 진단</span></div>
+          <h3>내 컴퓨터에서 바로 돌려보기 (curl)</h3>
+          <p>주소를 보내기 전에 직접 확인해 보고 싶다면, 터미널에 아래 두 줄을 붙여 넣고 <span class="mono">내앱주소</span>만 바꿔 실행해 보세요.</p>
+          <div class="ex"># 1) 페이지에서 비밀 키 흔적·JS 번들 주소 찾기
+curl -sL https://<b>내앱주소</b> | grep -oE 'sk_live_|sk-ant-|sb_secret_|service_role|/assets/[^"]+\.js'
+
+# 2) .env · .git 이 열려 있는지 (200이면 노출)
+for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://<b>내앱주소</b>/$p; done</div>
+          <div class="hint">1번에서 나온 .js 주소가 있으면 그 주소로 같은 grep을 한 번 더 돌려 보세요. 나온 결과나 화면 캡처를 그대로 보내 주셔도 점검해 드립니다.</div>
+        </article>
+      </div>
+
+      <p class="sec-sub" style="margin-top:20px">어느 방법을 고르셨어도, 신청 메일에는 <b>점검할 URL(또는 저장소)</b>와 <b>결과 받을 이메일</b> 두 가지만 적어 보내 주시면 됩니다.</p>
+    </div>
+  </section>
+
   <!-- PROCESS -->
   <section class="block" id="how">
     <div class="wrap">
       <div class="sec-head">
-        <div class="kicker">03 — How it works</div>
-        <h2>신청부터 리포트까지 3단계</h2>
+        <div class="kicker">04 — How it works</div>
+        <h2>신청부터 재점검까지 4단계</h2>
       </div>
       <div class="steps">
         <article class="step">
           <div class="step-n">STEP 01</div>
-          <h3>이메일로 5줄 신청</h3>
-          <p><span class="mono">meta3535@gmail.com</span>으로 점검할 공개 URL(또는 GitHub 공개 저장소)과 만든 도구를 보내 주세요. 선착순 10개 앱까지 무료입니다.</p>
+          <h3>이메일로 두 칸 신청</h3>
+          <p><span class="mono">meta3535@gmail.com</span>으로 ① 점검할 URL(또는 GitHub 저장소) ② 결과 받을 이메일, 두 가지만 보내 주세요. 선착순 10개 앱까지 무료입니다.</p>
           <div class="mini">영업일 기준 2~3일 · 접수 순서대로</div>
         </article>
         <article class="step">
@@ -740,8 +863,14 @@ return NextResponse.redirect(next!);</span>
         <article class="step">
           <div class="step-n">STEP 03</div>
           <h3>수정 코드가 붙은 리포트</h3>
-          <p>위험도(심각·높음·보통·낮음)별로 발견 항목을 정리하고, 각 항목마다 바로 붙여넣을 수 있는 수정 코드·SQL과 복붙용 수정 프롬프트를 보내 드립니다.</p>
-          <div class="mini">JSON·텍스트 리포트 · 마스킹된 근거만</div>
+          <p>위험도(심각·높음·보통·낮음)별로 발견 항목을 정리하고, 항목마다 방치하면 생기는 일·근거·바로 붙여넣을 수정 코드·SQL·복붙용 수정 프롬프트를 보내 드립니다.</p>
+          <div class="mini">신청하신 이메일로만 전달 · 마스킹된 근거만</div>
+        </article>
+        <article class="step">
+          <div class="step-n">STEP 04</div>
+          <h3>직접 고친 뒤 1회 무료 재점검</h3>
+          <p>리포트의 코드·SQL로 직접 고치셨다면 다시 한 번 점검해 드립니다. 남은 항목 없이 제대로 막혔는지 확인하는 단계입니다.</p>
+          <div class="mini">재점검 1회 무료 포함</div>
         </article>
       </div>
     </div>
@@ -751,7 +880,7 @@ return NextResponse.redirect(next!);</span>
   <section class="block" id="safety">
     <div class="wrap">
       <div class="sec-head">
-        <div class="kicker">04 — Scope &amp; safety</div>
+        <div class="kicker">05 — Scope &amp; safety</div>
         <h2>읽기 전용으로만 봅니다. 하지 않는 것을 먼저 알려드립니다.</h2>
       </div>
       <div class="safety-grid">
@@ -764,12 +893,14 @@ return NextResponse.redirect(next!);</span>
             <li>Supabase는 <span class="mono">limit=0</span> + count로 행 수만 확인</li>
             <li><span class="mono">/.env</span>는 변수 이름만 기록, 값은 저장하지 않음</li>
             <li>본인 소유이거나 점검 권한이 있는 서비스만</li>
+            <li>결과는 신청하신 이메일로만 전송, 허락 없이 외부·사례로 공개하지 않음</li>
           </ul>
         </div>
         <div class="safety dont">
           <h3><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>이건 하지 않습니다</h3>
           <ul>
             <li>비밀번호·DB 접속 정보·결제 정보·고객 데이터 요청</li>
+            <li>신청자 서버·DB·코드 저장소에 직접 접속하거나 대신 수정·배포</li>
             <li>로그인 시도, 비밀번호 추측, 무차별 대입</li>
             <li>POST·PUT·PATCH·DELETE 등 상태를 바꾸는 요청</li>
             <li>행 데이터 내려받기, 디렉터리 브루트포스</li>
@@ -778,6 +909,28 @@ return NextResponse.redirect(next!);</span>
           </ul>
         </div>
       </div>
+
+      <div class="scope-box" aria-label="작업 범위">
+        <div class="scope include">
+          <h3>포함 범위 — 여기까지 해 드립니다</h3>
+          <ul>
+            <li>읽기 전용 사전 진단 리포트</li>
+            <li>비개발자 눈높이의 위험 설명 ("방치하면 실제로 벌어지는 일")</li>
+            <li>복붙용 수정 코드·SQL 가이드와 수정 프롬프트</li>
+            <li>직접 수정하신 뒤 <b>1회 무료 재점검</b></li>
+          </ul>
+        </div>
+        <div class="scope exclude">
+          <h3>제외 범위 — 여기부터는 직접 하셔야 합니다</h3>
+          <ul>
+            <li>신청자(고객)의 서버·DB·코드 저장소에 <b>직접 접속하거나</b></li>
+            <li><b>대신 코드를 수정·배포</b>하는 작업은 포함하지 않습니다</li>
+            <li>실제 적용과 배포는 <b>소유자(또는 담당 개발자)</b>가 직접 진행합니다</li>
+            <li>비밀번호·API 키를 맡기거나 저장소 권한을 넘기실 필요도 없습니다</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="disclaimer">※ 이 서비스는 출시 전 사전 점검이며 <b>침투테스트 인증이 아닙니다.</b> 자동 점검은 패턴 기반이라 오탐·누락이 있을 수 있고, 100% 보안을 보장하지 않습니다. 중요한 서비스는 전문 업체의 정식 감사도 함께 받으시길 권합니다.</div>
     </div>
   </section>
@@ -787,27 +940,40 @@ return NextResponse.redirect(next!);</span>
     <div class="wrap">
       <div class="apply">
         <div>
-          <div class="kicker">05 — Free audit</div>
+          <div class="kicker">06 — Free audit</div>
           <h2>선착순 10개 앱, 무료 진단 신청</h2>
-          <p class="apply-lead">지금은 검증 단계라 10개 앱까지 무료로 점검합니다. 결과를 보시고 좋았던 점·부족한 점을 솔직하게 알려 주시면 다음 버전에 반영하겠습니다.</p>
+          <p class="apply-lead">지금은 검증 단계라 10개 앱까지 무료로 점검합니다. 리포트에는 항목별 수정 코드·SQL이 붙고, 직접 고치신 뒤 <b>1회 무료 재점검</b>까지 포함입니다. 결과를 보시고 좋았던 점·부족한 점을 솔직하게 알려 주시면 다음 버전에 반영하겠습니다.</p>
+          <div class="apply-promise">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14.3v2.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <div><b>진단 결과는 신청하신 이메일로만 전달하며, 허락 없이 외부나 사례로 절대 공개하지 않습니다.</b><br>읽기 전용(GET)·데이터 미수집·설정 변경 0. 분석에 필요한 건 공개된 주소뿐입니다.</div>
+          </div>
           <div class="seats" aria-label="선착순 10개 중 남은 자리 10개"><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i></div>
           <div class="seats-cap">남은 자리 10 / 10 · 접수는 이메일 도착 순서</div>
           <div class="apply-contact">
-            <a class="btn btn-primary" href="mailto:meta3535@gmail.com?subject=%5B%EB%AC%B4%EB%A3%8C%20%EB%B3%B4%EC%95%88%20%EC%A0%90%EA%B2%80%20%EC%8B%A0%EC%B2%AD%5D%20%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9%20%EC%95%B1&body=1%29%20%EC%9D%B4%EB%A6%84%2F%EB%8B%89%EB%84%A4%EC%9E%84%3A%20%0A2%29%20%EB%8B%B5%EC%9E%A5%EB%B0%9B%EC%9D%84%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A3%29%20%EC%A0%90%EA%B2%80%ED%95%A0%20%EA%B3%B5%EA%B0%9C%20URL%20%EB%98%90%EB%8A%94%20GitHub%20%EC%A0%80%EC%9E%A5%EC%86%8C%3A%20%0A4%29%20%EB%A7%8C%EB%93%A0%20%EB%8F%84%EA%B5%AC%20%28Cursor%20%2F%20Lovable%20%2F%20Bolt%20%2F%20Replit%20%2F%20Claude%20Code%20%2F%20v0%20%2F%20%EA%B8%B0%ED%83%80%29%3A%20%0A5%29%20%22%EB%B3%B8%EC%9D%B8%20%EC%86%8C%EC%9C%A0%20%EB%98%90%EB%8A%94%20%EC%A0%90%EA%B2%80%20%EA%B6%8C%ED%95%9C%EC%9D%B4%20%EC%9E%88%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%EC%9D%B4%EB%A9%B0%20%EC%B9%A8%ED%88%AC%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%9D%B8%EC%A6%9D%EC%9D%B4%20%EC%95%84%EB%8B%8C%20%EC%B6%9C%EC%8B%9C%20%EC%A0%84%20%EC%82%AC%EC%A0%84%20%EC%A0%90%EA%B2%80%EC%9E%84%EC%97%90%20%EB%8F%99%EC%9D%98%ED%95%A9%EB%8B%88%EB%8B%A4.%22%20%28%EC%98%88%29%0A">이메일로 무료 진단 신청하기</a>
             <span class="mail">meta3535@gmail.com</span>
           </div>
         </div>
 
         <div class="form-card">
-          <div class="form-head"><span>신청 메일 양식 — 복사해서 보내 주세요</span><button class="copy-btn" data-copy="apply-form">복사</button></div>
-          <pre id="apply-form">제목: [무료 보안 점검 신청] (앱 이름)
+          <div class="form-head"><span>신청 메일 — 두 칸만 채우면 됩니다</span></div>
+          <div class="form-body">
+            <div class="field">
+              <label for="f-url">1) 점검할 URL 또는 GitHub 저장소</label>
+              <input id="f-url" type="text" inputmode="url" autocomplete="off" placeholder="https://my-app.vercel.app 또는 github.com/아이디/저장소">
+            </div>
+            <div class="field">
+              <label for="f-email">2) 결과 받을 이메일</label>
+              <input id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+            </div>
+            <a class="btn btn-primary" id="mailto-btn" href="mailto:meta3535@gmail.com?subject=%5B%EB%AC%B4%EB%A3%8C%20%EB%B3%B4%EC%95%88%20%EC%A0%90%EA%B2%80%20%EC%8B%A0%EC%B2%AD%5D%20%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9%20%EC%95%B1">이 내용으로 메일 보내기</a>
+            <p class="form-hint">버튼을 누르면 쓰시는 메일 앱이 열리고 제목과 본문이 미리 채워집니다. 여기 적은 내용은 이 페이지로 전송되지 않습니다. 메일 앱이 없다면 아래 내용을 복사해서 보내 주세요.</p>
+          </div>
+          <div class="form-subhead"><span>또는 복사해서 보내기</span><button class="copy-btn" data-copy="apply-form">복사</button></div>
+          <pre id="apply-form">제목: [무료 보안 점검 신청] 바이브코딩 앱
 
-1) 이름/닉네임:
-2) 답장받을 이메일:
-3) 점검할 공개 URL 또는 GitHub 저장소:
-4) 만든 도구 (Cursor / Lovable / Bolt / Replit / Claude Code / v0 / 기타):
-5) "본인 소유 또는 점검 권한이 있는 서비스이고, 침투테스트 인증이 아닌 출시 전 사전 점검 목적임에 동의합니다." (예)</pre>
-          <div class="form-note">· 비밀번호·API 키·DB 접속 정보는 보내지 마세요. 공개된 주소만으로 점검합니다.<br>· 접수되면 이메일로 접수 확인과 예상 완료일을 회신드립니다.</div>
+1) 점검할 URL(또는 GitHub 저장소):
+2) 결과 받을 이메일:</pre>
+          <div class="form-note">· 만든 도구(커서·러버블·볼트 등)와 유료 수정 의향은 리포트 답장 때 가볍게 여쭤봅니다. 지금은 두 칸만 보내 주세요.<br>· 비밀번호·API 키·DB 접속 정보는 보내지 마세요. 공개된 주소만으로 점검합니다.<br>· 본인 소유이거나 점검 권한이 있는 서비스만 신청할 수 있습니다. 접수되면 이메일로 접수 확인과 예상 완료일을 회신드립니다.</div>
         </div>
       </div>
     </div>
@@ -866,6 +1032,29 @@ return NextResponse.redirect(next!);</span>
       } else { fallback(txt, done); }
     });
   });
+
+  // --- v2: 두 칸 신청 메일 (mailto 프리필) ---
+  var MAIL = 'meta3535@gmail.com';
+  var SUBJECT = '[무료 보안 점검 신청] 바이브코딩 앱';
+  var urlInput = document.getElementById('f-url');
+  var emailInput = document.getElementById('f-email');
+  var mailtoBtn = document.getElementById('mailto-btn');
+  var formPre = document.getElementById('apply-form');
+
+  function syncApplyMail() {
+    var url = urlInput ? urlInput.value.trim() : '';
+    var email = emailInput ? emailInput.value.trim() : '';
+    var body = '1) 점검할 URL(또는 GitHub 저장소): ' + url + '\n2) 결과 받을 이메일: ' + email;
+    if (mailtoBtn) {
+      mailtoBtn.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(SUBJECT) + '&body=' + encodeURIComponent(body);
+    }
+    if (formPre) {
+      formPre.textContent = '제목: ' + SUBJECT + '\n\n1) 점검할 URL(또는 GitHub 저장소): ' + url + '\n2) 결과 받을 이메일: ' + email;
+    }
+  }
+  if (urlInput) urlInput.addEventListener('input', syncApplyMail);
+  if (emailInput) emailInput.addEventListener('input', syncApplyMail);
+  syncApplyMail();
 
   function fallback(txt, cb) {
     var ta = document.createElement('textarea');
