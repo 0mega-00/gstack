@@ -81,7 +81,13 @@
     background: var(--accent); padding: 9px 16px; border-radius: 999px; white-space: nowrap;
   }
   .nav-cta:hover { filter: brightness(1.08); }
-  @media (max-width: 860px) {
+  @media (max-width: 1240px) {
+    .nav { gap: 12px; }
+    .logo small { display: none; }
+    .nav-links a { padding: 8px 9px; font-size: 13.5px; }
+    .nav-cta { padding: 8px 13px; font-size: 13px; }
+  }
+  @media (max-width: 900px) {
     .nav-links a:not(.nav-cta) { display: none; }
     .logo small { display: none; }
   }
@@ -325,6 +331,55 @@
   .form-hint { font-size: 12px; color: var(--faint); line-height: 1.6; }
   .form-subhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--faint); font-family: var(--mono); background: rgba(255, 255, 255, 0.02); }
 
+  /* ---------- v3: questionnaire kit (pilot beta) ---------- */
+  .kit-banner { margin-top: 28px; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 14px; background: linear-gradient(90deg, rgba(79, 157, 255, 0.16), rgba(79, 157, 255, 0.04)); border: 1px solid rgba(79, 157, 255, 0.32); font-size: 14.5px; line-height: 1.55; color: var(--muted); transition: border-color .15s, background .15s; }
+  .kit-banner:hover { border-color: rgba(79, 157, 255, 0.62); background: linear-gradient(90deg, rgba(79, 157, 255, 0.22), rgba(79, 157, 255, 0.06)); }
+  .kit-banner .new { flex: none; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #061226; background: var(--accent); border-radius: 6px; padding: 3px 8px; }
+  .kit-banner .go { margin-left: auto; flex: none; font-weight: 800; color: var(--accent); white-space: nowrap; }
+
+  .kit-steps { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .kit-step { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px 22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .kit-step::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, rgba(79, 157, 255, 0.55), transparent 70%); }
+  .kit-step-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .kit-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 7px; padding: 3px 8px; }
+  .kit-step h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.35; }
+  .kit-step p { font-size: 14.5px; color: var(--muted); line-height: 1.68; }
+  .kit-chips { list-style: none; margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .kit-chips li { font-size: 12.5px; font-weight: 600; color: #C9D6E8; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; line-height: 1.5; }
+  .kit-chips li.ok { color: var(--green); background: var(--green-soft); border-color: rgba(74, 222, 128, 0.25); }
+
+  .kit-price { margin-top: 16px; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 22px; overflow: hidden; }
+  .kit-price-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; padding: 15px 22px; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.022); }
+  .kit-price-head h3 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .kit-price-head .note { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .kit-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.62fr); gap: 10px 20px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+  .kit-plan:last-child { border-bottom: 0; }
+  .kit-plan.head { padding: 9px 22px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); letter-spacing: 0.04em; background: rgba(255, 255, 255, 0.015); }
+  .kit-plan.head span:last-child { text-align: right; }
+  .kit-plan .name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.4; }
+  .kit-plan .desc { font-size: 14px; color: var(--muted); line-height: 1.62; }
+  .kit-plan .price { text-align: right; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.3; }
+  .kit-plan .price small { display: block; font-size: 12px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
+  .kit-plan.free { background: rgba(74, 222, 128, 0.045); }
+  .kit-plan.free .price { color: var(--green); }
+  .kit-plan .tag.free { color: var(--green); background: var(--green-soft); border-color: rgba(74, 222, 128, 0.25); }
+  .kit-plan .tag.est { color: var(--med); background: var(--med-soft); border-color: rgba(255, 209, 102, 0.24); }
+
+  .kit-boundary { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .scope.rule { border-color: rgba(79, 157, 255, 0.28); }
+  .scope.rule h3 { color: var(--accent); }
+  .scope.pay { border-color: var(--line-strong); }
+  .scope.pay h3 { color: var(--muted); }
+
+  .kit-cta { margin-top: 14px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 28px; align-items: center; background: linear-gradient(160deg, #111C2D 0%, #0E1520 55%, #0B111A 100%); border: 1px solid rgba(79, 157, 255, 0.28); border-radius: 24px; padding: 30px; position: relative; overflow: hidden; }
+  .kit-cta::after { content: ""; position: absolute; right: -120px; top: -120px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(79, 157, 255, 0.2), transparent 65%); pointer-events: none; }
+  .kit-cta-copy { position: relative; z-index: 1; }
+  .kit-cta h3 { font-size: clamp(21px, 2.3vw, 27px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.32; }
+  .kit-cta p { margin-top: 12px; font-size: 14.5px; color: var(--muted); line-height: 1.72; }
+  .kit-cta .btn { margin-top: 20px; }
+  .kit-cta .form-hint { margin-top: 10px; }
+  .kit-cta .form-card { position: relative; z-index: 1; }
+
   /* ---------- responsive ---------- */
   @media (max-width: 1000px) {
     .hero-grid { grid-template-columns: 1fr; gap: 36px; }
@@ -335,6 +390,11 @@
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .alt-grid { grid-template-columns: 1fr; }
     .apply { grid-template-columns: 1fr; padding: 28px 22px; }
+    .kit-cta { grid-template-columns: 1fr; gap: 22px; }
+    .kit-boundary { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .kit-steps { grid-template-columns: 1fr; }
   }
   @media (max-width: 720px) {
     .wrap { padding: 0 16px; }
@@ -348,6 +408,15 @@
     .finding-detail { padding: 20px 16px 22px; }
     .report-top, .report-summary { padding-left: 16px; padding-right: 16px; }
     .term-body { font-size: 11.3px; padding: 16px; }
+    .kit-banner { flex-wrap: wrap; gap: 6px 10px; padding: 12px 14px; font-size: 13.5px; }
+    .kit-banner .go { margin-left: 0; flex: 1 1 100%; white-space: normal; }
+    .kit-price-head { padding: 14px 16px; }
+    .kit-plan { grid-template-columns: 1fr; gap: 5px; padding: 16px; }
+    .kit-plan.head { display: none; }
+    .kit-plan .price { text-align: left; font-size: 18px; }
+    .kit-plan .price small { display: inline; margin-left: 4px; }
+    .kit-cta { padding: 22px 16px; }
+    .kit-cta .btn { width: 100%; }
   }
 </style>
 </head>
@@ -366,6 +435,7 @@
       <a href="#alternatives">자가 진단</a>
       <a href="#how">진행 방식</a>
       <a href="#safety">안전 기준</a>
+      <a href="#questionnaire">보안 질문지 키트</a>
       <a class="nav-cta" href="#apply">무료 진단 신청</a>
     </nav>
   </div>
@@ -416,6 +486,13 @@
     </div>
 
     <div class="wrap">
+      <!-- v3: 보안 질문지 72시간 키트 배너 -->
+      <a class="kit-banner" href="#questionnaire" aria-label="보안 질문지 72시간 키트 — 5문항 무료 미리보기 보기">
+        <span class="new">NEW</span>
+        <span>B2B 고객사가 보안 질문지·SOC 2 준비를 요구하셨나요?</span>
+        <span class="go">→ 5문항 무료 미리보기 보기</span>
+      </a>
+
       <!-- 비공개 약속 -->
       <div class="promise-bar" role="note" aria-label="진단 결과 비공개 약속">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14.3v2.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -935,12 +1012,115 @@ for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://
     </div>
   </section>
 
+  <!-- QUESTIONNAIRE KIT (v3 · pilot beta) -->
+  <section class="block" id="questionnaire">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">06 — Pilot beta · Security questionnaire kit</div>
+        <h2>B2B 첫 계약 직전, 보안 질문지 140문항을 72시간 안에 정리합니다.</h2>
+        <p class="sec-sub">기존 <b>메가보안 연구소</b>의 출시 전 점검 다음 단계입니다. 고객사가 보내온 보안 질문지(엑셀·PDF)와 SOC 2 준비 문서를 20문항 스택 인터뷰로 확인하고, 답변 초안·정책·증빙 체크리스트로 정리해 드리는 <b>파일럿 베타</b> 서비스입니다. 감사·인증이 아니라, 계약 직전 손에 들고 갈 준비 문서를 만드는 일입니다.</p>
+      </div>
+
+      <div class="kit-steps">
+        <article class="kit-step">
+          <div class="kit-step-top"><span class="kit-num">STEP 01</span></div>
+          <h3>질문지(엑셀·PDF) 전달</h3>
+          <p>고객사가 보내온 보안 질문지 파일을 그대로 보내 주세요. 회사명·담당자·계약 조건처럼 민감한 부분은 가려서(마스킹) 보내셔도 됩니다.</p>
+          <ul class="kit-chips"><li>엑셀</li><li>PDF</li><li class="ok">민감정보 마스킹 가능</li></ul>
+        </article>
+        <article class="kit-step">
+          <div class="kit-step-top"><span class="kit-num">STEP 02</span></div>
+          <h3>20문항 스택 인터뷰</h3>
+          <p>개발자가 아니어도 답할 수 있는 20문항으로 지금 쓰는 스택과 운영 방식을 확인합니다. 실제로 되어 있는 것과 아직 없는 것을 가려냅니다.</p>
+          <ul class="kit-chips"><li>인증</li><li>권한</li><li>로그</li><li>백업</li><li>사고대응</li><li>변경관리</li></ul>
+        </article>
+        <article class="kit-step">
+          <div class="kit-step-top"><span class="kit-num">STEP 03</span></div>
+          <h3>72시간 결과 패키지</h3>
+          <p>문항별 답변 초안과 근거를 정리하고, 아직 비어 있는 항목은 갭 목록으로 따로 적어 드립니다.</p>
+          <ul class="kit-chips"><li class="ok">문항별 답변 초안</li><li>갭 목록</li><li>정책 12종 초안</li><li>증빙 체크리스트</li><li>readiness letter 초안</li></ul>
+        </article>
+      </div>
+
+      <div class="kit-price" role="table" aria-label="보안 질문지 72시간 키트 가격표 — 파일럿 베타 기준">
+        <div class="kit-price-head">
+          <h3>가격 · 검증 단계 — 파일럿 베타 기준</h3>
+          <span class="note">결제 모듈 없음 · 지금은 신청 메일만 접수</span>
+        </div>
+        <div class="kit-plan head" role="row">
+          <span role="columnheader">단계</span><span role="columnheader">내용</span><span role="columnheader">가격</span>
+        </div>
+        <div class="kit-plan free" role="row">
+          <div class="name" role="cell">5문항 무료 미리보기 <span class="tag free">무료</span></div>
+          <div class="desc" role="cell">받으신 질문지 중 5문항만 골라 답변 초안·근거·갭 표기를 먼저 보여드립니다. <b>선착순 10팀</b> 수요 검증.</div>
+          <div class="price" role="cell">0원</div>
+        </div>
+        <div class="kit-plan" role="row">
+          <div class="name" role="cell">질문지 답변 팩 <span class="tag est">예정</span></div>
+          <div class="desc" role="cell">최대 140문항 · 3영업일 · 문항별 답변 초안, 갭 목록, 증빙 체크리스트.</div>
+          <div class="price" role="cell">49만 원 <small>예정</small></div>
+        </div>
+        <div class="kit-plan" role="row">
+          <div class="name" role="cell">SOC 2 Type I 준비 키트 <span class="tag est">예정</span></div>
+          <div class="desc" role="cell">정책 12종 초안 + 증빙 체크리스트 + 전환 로드맵 + 리뷰 2회.</div>
+          <div class="price" role="cell">149만 원 <small>예정</small></div>
+        </div>
+      </div>
+
+      <div class="kit-boundary" aria-label="포함·제외 안전 경계">
+        <div class="scope exclude">
+          <h3>제외 — 포함되지 않습니다</h3>
+          <ul>
+            <li><b>CPA 감사</b> · SOC 2 보고서 발행</li>
+            <li><b>ISMS-P</b> 인증</li>
+            <li><b>법률 자문</b></li>
+            <li><b>인증 통과 보장</b> — 감사 법인·인증 기관은 별도로 계약하셔야 합니다</li>
+          </ul>
+        </div>
+        <div class="scope rule">
+          <h3>원칙 — 지어내지 않습니다</h3>
+          <ul>
+            <li>근거 없는 항목은 지어내지 않고 <b>'미확인 / 보완 필요'</b>로 정직하게 표기합니다.</li>
+            <li>실제로 되어 있지 않은 통제를 '되어 있다'고 쓰지 않습니다.</li>
+            <li>증빙을 꾸며 내지 않습니다. 없는 증빙은 필요한 목록으로 알려드립니다.</li>
+          </ul>
+        </div>
+        <div class="scope pay">
+          <h3>결제 — 아직 받지 않습니다</h3>
+          <ul>
+            <li>유료 의향 <b>3팀 이상</b> 확인 전까지 별도 결제창을 붙이지 않습니다.</li>
+            <li>지금은 <span class="mono">meta3535@gmail.com</span> 메일로 신청만 받습니다.</li>
+            <li>미리보기는 0원, 유료 단계 가격은 의향을 확인한 뒤 안내드립니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kit-cta">
+        <div class="kit-cta-copy">
+          <h3>5문항 무료 미리보기 신청 — 선착순 10팀</h3>
+          <p>받으신 보안 질문지에서 문항 5개만 골라, 답변 초안과 근거, 그리고 '미확인 / 보완 필요' 표기가 실제로 어떻게 나오는지 먼저 보여드립니다. 아래 버튼을 누르면 쓰시는 메일 앱에 제목과 본문이 채워져 열립니다.</p>
+          <a class="btn btn-primary" id="kit-mailto" href="mailto:meta3535@gmail.com?subject=%5B%EB%B3%B4%EC%95%88%20%EC%A7%88%EB%AC%B8%EC%A7%80%205%EB%AC%B8%ED%95%AD%20%EB%AC%B4%EB%A3%8C%20%EB%AF%B8%EB%A6%AC%EB%B3%B4%EA%B8%B0%5D%20%ED%9A%8C%EC%82%AC%2F%EC%84%9C%EB%B9%84%EC%8A%A4%EB%AA%85&body=1%29%20%ED%9A%8C%EC%82%AC%2F%EC%84%9C%EB%B9%84%EC%8A%A4%EB%AA%85%3A%20%0A2%29%20%EA%B2%B0%EA%B3%BC%20%EB%B0%9B%EC%9D%84%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A3%29%20%EB%B0%9B%EC%9D%80%20%EB%B3%B4%EC%95%88%20%EC%A7%88%EB%AC%B8%EC%A7%80%20%28%EC%97%91%EC%85%80%C2%B7PDF%2C%20%EB%AF%BC%EA%B0%90%EC%A0%95%EB%B3%B4%EB%8A%94%20%EA%B0%80%EB%A0%A4%EC%84%9C%20%EB%B3%B4%EB%82%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94%29%3A%20">5문항 무료 미리보기 신청 메일 보내기</a>
+          <p class="form-hint">여기 적은 내용은 페이지로 전송되지 않습니다. 메일 앱이 없다면 오른쪽 내용을 복사해서 보내 주세요.</p>
+        </div>
+        <div class="form-card">
+          <div class="form-head"><span>신청 메일 — 또는 복사해서 보내기</span><button class="copy-btn" data-copy="kit-form">복사</button></div>
+          <pre id="kit-form">제목: [보안 질문지 5문항 무료 미리보기] 회사/서비스명
+
+1) 회사/서비스명:
+2) 결과 받을 이메일:
+3) 받은 보안 질문지 (엑셀·PDF, 민감정보는 가려서 보내 주세요):</pre>
+          <div class="form-note">· 비밀번호·API 키·DB 접속 정보는 보내지 마세요.<br>· 질문지 파일이 아직 없으면 "고객사에서 받을 예정"이라고만 적어 주셔도 됩니다.<br>· 접수되면 이메일로 접수 확인과 다음 단계를 회신드립니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- APPLY -->
   <section class="block" id="apply">
     <div class="wrap">
       <div class="apply">
         <div>
-          <div class="kicker">06 — Free audit</div>
+          <div class="kicker">07 — Free audit</div>
           <h2>선착순 10개 앱, 무료 진단 신청</h2>
           <p class="apply-lead">지금은 검증 단계라 10개 앱까지 무료로 점검합니다. 리포트에는 항목별 수정 코드·SQL이 붙고, 직접 고치신 뒤 <b>1회 무료 재점검</b>까지 포함입니다. 결과를 보시고 좋았던 점·부족한 점을 솔직하게 알려 주시면 다음 버전에 반영하겠습니다.</p>
           <div class="apply-promise">
