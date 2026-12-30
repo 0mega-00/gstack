@@ -380,6 +380,19 @@
   .kit-cta .form-hint { margin-top: 10px; }
   .kit-cta .form-card { position: relative; z-index: 1; }
 
+  /* ---------- v3.1: low-friction copy helpers ---------- */
+  .apply-form-col { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; min-width: 0; }
+  .apply-urgency { margin: 0; padding: 11px 14px; border-radius: 12px; background: rgba(255, 209, 102, 0.09); border: 1px solid rgba(255, 209, 102, 0.28); font-size: 13px; line-height: 1.55; color: #F3E2B8; }
+  .apply-urgency b { color: #FFF3D1; }
+  .mail-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill-copy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(79, 157, 255, 0.42); background: rgba(79, 157, 255, 0.12); color: var(--accent); font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: left; transition: background .15s, border-color .15s, transform .12s; }
+  .pill-copy:hover { background: rgba(79, 157, 255, 0.2); border-color: rgba(79, 157, 255, 0.68); }
+  .pill-copy:active { transform: scale(0.985); }
+  .apply-helper { color: var(--muted); }
+  .copy-btn { white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); z-index: 100; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #17263B; border: 1px solid rgba(79, 157, 255, 0.6); color: #EAF2FF; font-size: 13.5px; font-weight: 600; line-height: 1.5; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   /* ---------- responsive ---------- */
   @media (max-width: 1000px) {
     .hero-grid { grid-template-columns: 1fr; gap: 36px; }
@@ -1106,7 +1119,7 @@ for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://
           <p class="form-hint">여기 적은 내용은 페이지로 전송되지 않습니다. 메일 앱이 없다면 오른쪽 내용을 복사해서 보내 주세요.</p>
         </div>
         <div class="form-card">
-          <div class="form-head"><span>신청 메일 — 또는 복사해서 보내기</span><button class="copy-btn" data-copy="kit-form">복사</button></div>
+          <div class="form-head"><span>신청 메일 — 또는 복사해서 보내기</span><button class="copy-btn" data-copy="kit-form" data-toast="복사 완료! 네이버/지메일 등 편한 메일로 meta3535@gmail.com에 붙여넣어 보내시면 됩니다.">신청 문구 복사</button></div>
           <pre id="kit-form">제목: [보안 질문지 5문항 무료 미리보기] 회사/서비스명
 
 1) 회사/서비스명:
@@ -1133,30 +1146,38 @@ for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://
           <div class="seats" aria-label="선착순 10개 중 남은 자리 10개"><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i><i class="open"></i></div>
           <div class="seats-cap">남은 자리 10 / 10 · 접수는 이메일 도착 순서</div>
           <div class="apply-contact">
-            <span class="mail">meta3535@gmail.com</span>
+            <div class="mail-row">
+              <span class="mail">meta3535@gmail.com</span>
+              <button class="pill-copy" type="button" id="email-copy-btn" data-email="meta3535@gmail.com">이메일 주소 복사 (meta3535@gmail.com)</button>
+            </div>
           </div>
         </div>
 
-        <div class="form-card">
-          <div class="form-head"><span>신청 메일 — 두 칸만 채우면 됩니다</span></div>
-          <div class="form-body">
-            <div class="field">
-              <label for="f-url">1) 점검할 URL 또는 GitHub 저장소</label>
-              <input id="f-url" type="text" inputmode="url" autocomplete="off" placeholder="https://my-app.vercel.app 또는 github.com/아이디/저장소">
+        <div class="apply-form-col">
+          <p class="apply-urgency" role="note">현재 무료 10팀 모집 중 — 첫 1~2팀은 접수 후 24시간 내 우선 회신드려요.</p>
+          <div class="form-card">
+            <div class="form-head"><span>신청 메일 — 두 칸만 채우면 됩니다</span></div>
+            <div class="form-body">
+              <div class="field">
+                <label for="f-url">1) 점검할 URL 또는 GitHub 저장소</label>
+                <input id="f-url" type="text" inputmode="url" autocomplete="off" placeholder="https://my-app.vercel.app 또는 github.com/아이디/저장소">
+              </div>
+              <div class="field">
+                <label for="f-email">2) 결과 받을 이메일</label>
+                <input id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+              </div>
+              <a class="btn btn-primary" id="mailto-btn" href="mailto:meta3535@gmail.com?subject=%5B%EB%AC%B4%EB%A3%8C%20%EB%B3%B4%EC%95%88%20%EC%A0%90%EA%B2%80%20%EC%8B%A0%EC%B2%AD%5D%20%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9%20%EC%95%B1">이 내용으로 메일 보내기</a>
+              <button class="btn btn-ghost" id="apply-copy-btn" type="button">신청 문구 복사 (이메일 앱 없어도 됨)</button>
+              <p class="form-hint">버튼을 누르면 쓰시는 메일 앱이 열리고 제목과 본문이 미리 채워집니다. 여기 적은 내용은 이 페이지로 전송되지 않습니다. 메일 앱이 없다면 아래 내용을 복사해서 보내 주세요.</p>
+              <p class="form-hint apply-helper">※ URL을 아직 못 올리셨거나 보내기 부담스러우면 '제목만' 보내 주셔도 우회 점검법 안내드려요.</p>
             </div>
-            <div class="field">
-              <label for="f-email">2) 결과 받을 이메일</label>
-              <input id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
-            </div>
-            <a class="btn btn-primary" id="mailto-btn" href="mailto:meta3535@gmail.com?subject=%5B%EB%AC%B4%EB%A3%8C%20%EB%B3%B4%EC%95%88%20%EC%A0%90%EA%B2%80%20%EC%8B%A0%EC%B2%AD%5D%20%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9%20%EC%95%B1">이 내용으로 메일 보내기</a>
-            <p class="form-hint">버튼을 누르면 쓰시는 메일 앱이 열리고 제목과 본문이 미리 채워집니다. 여기 적은 내용은 이 페이지로 전송되지 않습니다. 메일 앱이 없다면 아래 내용을 복사해서 보내 주세요.</p>
-          </div>
-          <div class="form-subhead"><span>또는 복사해서 보내기</span><button class="copy-btn" data-copy="apply-form">복사</button></div>
-          <pre id="apply-form">제목: [무료 보안 점검 신청] 바이브코딩 앱
+            <div class="form-subhead"><span>또는 복사해서 보내기</span><button class="copy-btn" data-copy="apply-form" data-toast="복사 완료! 아무 메일(네이버·지메일 등)이나 OKKY 쪽지로 보내시면 돼요.">복사</button></div>
+            <pre id="apply-form">제목: [무료 보안 점검 신청] 바이브코딩 앱
 
 1) 점검할 URL(또는 GitHub 저장소):
 2) 결과 받을 이메일:</pre>
-          <div class="form-note">· 만든 도구(커서·러버블·볼트 등)와 유료 수정 의향은 리포트 답장 때 가볍게 여쭤봅니다. 지금은 두 칸만 보내 주세요.<br>· 비밀번호·API 키·DB 접속 정보는 보내지 마세요. 공개된 주소만으로 점검합니다.<br>· 본인 소유이거나 점검 권한이 있는 서비스만 신청할 수 있습니다. 접수되면 이메일로 접수 확인과 예상 완료일을 회신드립니다.</div>
+            <div class="form-note">· 만든 도구(커서·러버블·볼트 등)와 유료 수정 의향은 리포트 답장 때 가볍게 여쭤봅니다. 지금은 두 칸만 보내 주세요.<br>· 비밀번호·API 키·DB 접속 정보는 보내지 마세요. 공개된 주소만으로 점검합니다.<br>· 본인 소유이거나 점검 권한이 있는 서비스만 신청할 수 있습니다. 접수되면 이메일로 접수 확인과 예상 완료일을 회신드립니다.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1173,6 +1194,8 @@ for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://
     <div>출시 전 사전 점검 · 침투테스트 인증 아님 · 100% 보안 보장 아님</div>
   </div>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -1200,21 +1223,61 @@ for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://
     });
   });
 
+  // --- v3.1: toast + clipboard helper ---
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4000);
+  }
+
+  function fallback(txt, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function copyText(txt, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(cb, function () { fallback(txt, cb); });
+    } else { fallback(txt, cb); }
+  }
+
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var el = document.getElementById(btn.getAttribute('data-copy'));
       if (!el) return;
       var txt = el.innerText;
-      var done = function () {
-        var old = btn.textContent;
+      copyText(txt, function () {
+        var old = btn.getAttribute('data-label') || btn.textContent;
+        btn.setAttribute('data-label', old);
         btn.textContent = '복사됨';
-        setTimeout(function () { btn.textContent = old; }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(done, function () { fallback(txt, done); });
-      } else { fallback(txt, done); }
+        var msg = btn.getAttribute('data-toast');
+        if (msg) showToast(msg);
+        setTimeout(function () { btn.textContent = old; }, 2000);
+      });
     });
   });
+
+  // --- v3.1: email address copy pill ---
+  var emailCopyBtn = document.getElementById('email-copy-btn');
+  if (emailCopyBtn) {
+    emailCopyBtn.addEventListener('click', function () {
+      var addr = emailCopyBtn.getAttribute('data-email') || 'meta3535@gmail.com';
+      copyText(addr, function () {
+        var old = emailCopyBtn.getAttribute('data-label') || emailCopyBtn.textContent;
+        emailCopyBtn.setAttribute('data-label', old);
+        emailCopyBtn.textContent = '이메일 주소 복사됨!';
+        showToast('이메일 주소 복사 완료: ' + addr);
+        setTimeout(function () { emailCopyBtn.textContent = old; }, 1800);
+      });
+    });
+  }
 
   // --- v2: 두 칸 신청 메일 (mailto 프리필) ---
   var MAIL = 'meta3535@gmail.com';
@@ -1239,12 +1302,20 @@ for p in .env .git/HEAD; do curl -s -o /dev/null -w "$p %{http_code}\n" https://
   if (emailInput) emailInput.addEventListener('input', syncApplyMail);
   syncApplyMail();
 
-  function fallback(txt, cb) {
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); cb(); } catch (e) {}
-    document.body.removeChild(ta);
+  // --- v3.1: one-click copy of the filled apply message ---
+  var applyCopyBtn = document.getElementById('apply-copy-btn');
+  if (applyCopyBtn) {
+    applyCopyBtn.addEventListener('click', function () {
+      syncApplyMail();
+      var txt = formPre ? formPre.textContent : '';
+      copyText(txt, function () {
+        var old = applyCopyBtn.getAttribute('data-label') || applyCopyBtn.textContent;
+        applyCopyBtn.setAttribute('data-label', old);
+        applyCopyBtn.textContent = '복사됨! 메일·쪽지에 붙여넣어 보내기';
+        showToast('복사 완료! 아무 메일(네이버·지메일 등)이나 OKKY 쪽지로 보내시면 돼요.');
+        setTimeout(function () { applyCopyBtn.textContent = old; }, 2400);
+      });
+    });
   }
 })();
 </script>
